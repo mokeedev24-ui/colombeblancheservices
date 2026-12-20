@@ -249,8 +249,7 @@ const MENU = [
   ['actualites', 'Actualités'],
   ['carrieres', 'Carrières'],
   ['faq', 'FAQ'],
-  ['contact', 'Contact']
-];
+  ];
 function header(route) {
   const on = h => route === h ? 'on' : '';
   return `<header class="top"><div class="wrap">
@@ -260,14 +259,14 @@ function header(route) {
     ? `<div class="dd"><a href="#${h}" class="${on(h)}">${esc(t)} <span aria-hidden="true">▾</span></a><div class="ddm">${sub.map(([to, st]) => `<a href="#${to.split(':')[0]}" data-to="${to}">${esc(st)}</a>`).join('')}</div></div>`
     : `<a href="#${h}" class="${on(h)}">${esc(t)}</a>`).join('')}
   ${ADMIN ? `<a href="#admin" class="adm ${on('admin')}">Administration</a>` : ''}
-  <a href="#contact" class="cta" data-general="1">Demander un devis</a></nav></div></header>`;
+  <a href="#contact" class="cta" data-general="1">Contactez-nous</a></nav></div></header>`;
 }
 function footer() {
   const c = C();
   return `<footer><div class="wrap"><div class="cols">
   <div><img src="img/logo-light.png" alt="" style="width:150px;margin-bottom:14px"><p>Entreprise multisectorielle de droit congolais, au service du développement de la RDC et au-delà : travail bien fait, respect des accords et transparence.</p></div>
   <div><h4>Entreprise</h4><ul><li><a href="#entreprise">Qui sommes-nous</a></li><li><a href="#entreprise" data-to="entreprise:e-gouv">Gouvernance</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#partenaires">Partenaires</a></li></ul></div>
-  <div><h4>Ressources</h4><ul><li><a href="#actualites">Actualités</a></li><li><a href="#carrieres">Carrières</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact" data-general="1">Demander un devis</a></li></ul></div>
+  <div><h4>Ressources</h4><ul><li><a href="#actualites">Actualités</a></li><li><a href="#carrieres">Carrières</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact" data-general="1">Contactez-nous</a></li></ul></div>
   <div><h4>Contact</h4><a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
   </div><div class="base"><span>© ${new Date().getFullYear()} ${esc(c.name)} · RCCM ${esc(c.rccm)} · Id. Nat ${esc(c.idnat)}</span><span>Société à responsabilité limitée régie par l’Acte uniforme OHADA · <a href="#admin">Espace administration</a></span></div></div></footer>`;
 }
@@ -311,7 +310,7 @@ const NOTES = [
 const noteBand = n => `<section class="band note-band"><div class="wrap two" style="align-items:start"><div><span class="kick">${esc(n.kick)}</span><h2>${esc(n.title)}</h2><p class="lead">${esc(n.lead)}</p></div><div>${n.p.map(x => `<p>${esc(x)}</p>`).join('')}<div class="tips">${n.tips.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div></div></div></section>`;
 function vitrineBands() {
   return VITRINE.map((v, n) => { const im = img1(v.id); if (!im) return ''; const ph = photo(im, '4/5');
-    return `<section class="band vit dark"><div class="wrap two">${n % 2 ? '' : ph}<div><span class="kick">${esc(v.kick)}</span><h2>${esc(v.title)}</h2><p class="lead">${esc(v.text)}</p><ul class="vpts">${v.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn red" href="#${v.link}"${v.link === 'contact' ? ' data-general="1"' : ''}>${v.link === 'contact' ? 'Demander un devis' : 'En savoir plus'}</a></div>${n % 2 ? ph : ''}</div></section>` + (NOTES[n + 1] ? noteBand(NOTES[n + 1]) : ''); }).join('');
+    return `<section class="band vit dark"><div class="wrap two">${n % 2 ? '' : ph}<div><span class="kick">${esc(v.kick)}</span><h2>${esc(v.title)}</h2><p class="lead">${esc(v.text)}</p><ul class="vpts">${v.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn red" href="#${v.link}"${v.link === 'contact' ? ' data-general="1"' : ''}>${v.link === 'contact' ? 'Contactez-nous' : 'En savoir plus'}</a></div>${n % 2 ? ph : ''}</div></section>` + (NOTES[n + 1] ? noteBand(NOTES[n + 1]) : ''); }).join('');
 }
 
 /* ---------- ACCUEIL (fidèle à la présentation) ---------- */
@@ -324,7 +323,7 @@ function pageHome() {
  <div><span class="kick" style="color:var(--gold)">République Démocratique du Congo</span>
  <h1>Colombe Blanche Services <span>SARL</span></h1>
  <p class="lead">Nous bâtissons, livrons, fournissons et connectons la RDC au monde, avec un personnel qualifié et une exigence constante de travail bien fait.</p>
- <div class="acts"><a class="btn red" href="#contact" data-general="1">Demander un devis</a><a class="btn ghost" href="#accueil" data-to="accueil:s-commandement">Découvrir nos activités</a></div></div>
+ <div class="acts"><a class="btn red" href="#contact" data-general="1">Contactez-nous</a><a class="btn ghost" href="#accueil" data-to="accueil:s-commandement">Découvrir nos activités</a></div></div>
  <div class="idcard"><img src="img/logo-light.png" alt="Logo Colombe Blanche Services SARL"><dl>
   <dt>Siège</dt><dd>${esc(c.office)}</dd><dt>Téléphones</dt><dd>${esc(c.phone1)} · ${esc(c.phone2)}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd>
   <dt>RCCM</dt><dd>${esc(c.rccm)}</dd><dt>N° impôt</dt><dd>${esc(c.nif)}</dd><dt>Id. Nat</dt><dd>${esc(c.idnat)}</dd><dt>Acte notarié</dt><dd>${esc(c.acte)}</dd><dt>CNSS</dt><dd>${esc(c.cnss)}</dd><dt>Responsable</dt><dd>${esc(c.gerant)}, Gérant statutaire</dd></dl></div>
@@ -372,7 +371,7 @@ ${par.length ? `<section class="band alt" id="s-partenaires"><div class="wrap"><
  <div class="partners">${par.map(plogo).join('')}</div></div></section>` : ''}
 
 ${reviewsBlock()}
-<section class="band"><div class="wrap"><div class="ctaband"><div><h3>Un projet en RDC ou depuis l’étranger ?</h3><p>Décrivez votre besoin : nous revenons vers vous avec une étude et un devis.</p></div><a class="btn light" href="#contact" data-general="1">Demander un devis</a></div></div></section>`;
+<section class="band"><div class="wrap"><div class="ctaband"><div><h3>Un projet en RDC ou depuis l’étranger ?</h3><p>Parlez-nous de votre besoin : notre équipe vous recontacte pour en discuter.</p></div><a class="btn light" href="#contact" data-general="1">Contactez-nous</a></div></div></section>`;
 }
 const plogo = i => { const u = safeUrl((S.links || {})[i.id]); const show = u && /^https:/.test(u) && (S.plinks === 'public' || ADMIN);
   const img = `<img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy">`;
@@ -412,11 +411,11 @@ function pageMetier(p) {
   const toc = a.sections.map((s, n) => `<a href="#metier-${p.id}" data-to="metier-${p.id}:m${n}">${esc(s.h)}</a>`).join('');
   return `<section class="phero">${ph[0] ? `<img class="bgimg" src="${esc(ph[0].src)}" alt="">` : `<div class="big-ic">${ico(p.icon)}</div>`}<div class="wrap">${crumb('<a href="#accueil" data-to="accueil:s-commandement">Nos divisions</a>', esc(d ? d.name : p.name))}
    <span class="kick" style="color:var(--gold)">Division ${esc(d ? d.name : p.name)}</span><h1>${esc(a.title)}</h1><p>${esc(a.lead)}</p>
-   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn red" href="#devis-${p.id}">Demander un devis</a><a class="btn ghost" href="#${p.id}">Voir toutes nos offres</a></div></div></section>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn red" href="#contact-${p.id}">Contactez-nous</a><a class="btn ghost" href="#${p.id}">Voir toutes nos offres</a></div></div></section>
   <section class="band"><div class="wrap article">
    <aside class="toc"><b>Sommaire</b>${toc}<a class="btn sm" href="#${p.id}" style="margin-top:10px">Nos offres détaillées</a></aside>
    <div class="prose">${a.sections.map((s, n) => `<section id="m${n}"><h2>${esc(s.h)}</h2>${(s.p || []).map(x => `<p>${esc(x)}</p>`).join('')}${s.list ? `<ul>${s.list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${n === 1 && ph[1] ? photo(ph[1], '16/9') : ''}${n === 3 && ph[2] ? photo(ph[2], '16/9') : ''}</section>`).join('')}
-   <div class="ctaband" style="margin-top:34px"><div><h3>Un besoin en ${esc((d ? d.name : p.name).toLowerCase())} ?</h3><p>Notre équipe étudie votre demande et vous adresse un devis clair.</p></div><a class="btn light" href="#devis-${p.id}">Demander un devis</a></div>
+   <div class="ctaband" style="margin-top:34px"><div><h3>Un besoin en ${esc((d ? d.name : p.name).toLowerCase())} ?</h3><p>Écrivez-nous : notre équipe vous recontacte pour en discuter.</p></div><a class="btn light" href="#contact-${p.id}">Contactez-nous</a></div>
    <p style="margin-top:26px">${backBtn()}</p></div></div></section>`;
 }
 
@@ -427,16 +426,16 @@ function pagePole(p) {
   const gal = p.gal.map(img1).filter(Boolean);
   return `<section class="phero">${hi ? `<img class="bgimg" src="${esc(hi.src)}" alt="">` : `<div class="big-ic">${ico(p.icon)}</div>`}<div class="wrap">
    ${crumb('<a href="#accueil" data-to="accueil:s-commandement">Nos divisions</a>', esc(p.name))}<h1>${esc(p.name)}</h1><p>${esc(p.intro)}</p>
-   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn red" href="#devis-${p.id}">Demander un devis</a><a class="btn ghost" href="#metier-${p.id}">Comment nous travaillons</a></div></div></section>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px"><a class="btn red" href="#contact-${p.id}">Contactez-nous</a><a class="btn ghost" href="#metier-${p.id}">Comment nous travaillons</a></div></div></section>
   <section class="band" style="padding-top:36px"><div class="wrap">
    <div class="tabs" role="tablist">${p.options.map((x, i) => `<button class="tab ${i === k ? 'on' : ''}" role="tab" aria-selected="${i === k}" data-opt="${i}"><span class="ic">${ico(x.icon)}</span>${esc(x.name)}</button>`).join('')}</div>
    <div class="opt"><div class="head"><div><span class="kick">Option ${k + 1} sur ${p.options.length}</span><h2>${esc(o.name)}</h2><p class="lead" style="margin:0">${esc(o.desc)}</p></div>
-    <a class="btn" href="#devis-${p.id}" data-option="${esc(o.name)}">Un devis pour cette option</a></div>
+    <a class="btn" href="#contact-${p.id}" data-option="${esc(o.name)}">Contactez-nous pour cette option</a></div>
    <div class="subs">${o.subs.map(s => `<div class="sub"><h4><i></i>${esc(s.t)}</h4>${s.d ? `<p>${esc(s.d)}</p>` : ''}<ul>${s.items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>${s.more ? `<details><summary>Plus de services</summary><ul style="margin-top:8px">${s.more.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}</div>`).join('')}</div></div>
   </div></section>
   <section class="band alt"><div class="wrap"><span class="kick">Notre méthode</span><h2>Comment nous travaillons</h2><div class="steps">${STEPS.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('')}</div><p style="margin-top:20px"><a class="btn ghost sm" href="#metier-${p.id}">Lire le détail de notre fonctionnement</a></p></div></section>
   ${gal.length ? `<section class="band"><div class="wrap"><span class="kick">En images</span><h2>Sur le terrain</h2><div class="gal">${gal.map((i, n) => fig(i, n === 0 ? 'big' : '')).join('')}</div></div></section>` : ''}
-  <section class="band ${gal.length ? 'alt' : ''}"><div class="wrap"><div class="ctaband"><div><h3>Parlons de votre projet</h3><p>Réponse rapide par WhatsApp, téléphone ou e-mail.</p></div><a class="btn light" href="#devis-${p.id}">Demander un devis</a></div><p style="margin-top:22px">${backBtn()}</p></div></section>`;
+  <section class="band ${gal.length ? 'alt' : ''}"><div class="wrap"><div class="ctaband"><div><h3>Parlons de votre projet</h3><p>Réponse rapide par WhatsApp, téléphone ou e-mail.</p></div><a class="btn light" href="#contact-${p.id}">Contactez-nous</a></div><p style="margin-top:22px">${backBtn()}</p></div></section>`;
 }
 
 /* ---------- L'ENTREPRISE (statuts) ---------- */
@@ -494,7 +493,7 @@ function pageCarrieres() {
 }
 const FAQ = [
  ['Dans quelles zones intervenez-vous ?', 'Nous intervenons à Kinshasa et sur toute l’étendue de la République Démocratique du Congo. Pour la construction, nous intervenons également à l’extérieur du pays.'],
- ['Comment obtenir un devis ?', 'Utilisez le bouton « Demander un devis » : votre demande est préparée pour WhatsApp en quelques secondes. Vous pouvez aussi nous appeler ou nous écrire par e-mail. Nous revenons vers vous avec une étude et un devis détaillé.'],
+ ['Comment vous contacter pour un projet ?', 'Utilisez le bouton « Contactez-nous » : remplissez le formulaire, puis envoyez votre message par WhatsApp ou par e-mail. Notre équipe vous recontacte pour discuter de votre projet, puis vous adresse une offre adaptée.'],
  ['Êtes-vous une entreprise officiellement enregistrée ?', 'Oui. Colombe Blanche Services SARL est une société à responsabilité limitée régie par le droit OHADA, constituée par acte notarié et immatriculée au Registre du commerce et du crédit mobilier. Nos numéros RCCM, d’identification nationale, d’impôt et CNSS figurent sur la page L’entreprise.'],
  ['Travaillez-vous avec des clients et partenaires étrangers ?', 'Oui. Notre division Import-export accompagne les entreprises étrangères qui veulent vendre en RDC ou acheter des produits congolais, et nous réalisons des projets pour des investisseurs basés à l’étranger.'],
  ['Pouvez-vous fournir les matériaux et les transporter jusqu’au chantier ?', 'Oui. Nos divisions Vente, Transport et Génie civil travaillent ensemble : nous pouvons fournir les matériaux, les livrer et réaliser les travaux, avec un seul interlocuteur.'],
@@ -510,21 +509,28 @@ function pageFaq() {
 
 /* ---------- CONTACT / DEVIS ---------- */
 let pre = { option: '' }, applyFor = '';
+const COUNTRIES = ['République Démocratique du Congo', 'République du Congo', 'Angola', 'Afrique du Sud', 'Belgique', 'Burundi', 'Cameroun', 'Canada', 'Chine', 'Côte d’Ivoire', 'Émirats arabes unis', 'États-Unis', 'France', 'Gabon', 'Kenya', 'Ouganda', 'Royaume-Uni', 'Rwanda', 'Sénégal', 'Suisse', 'Tanzanie', 'Turquie', 'Zambie'];
+const CLIENT_TYPES = ['Particulier', 'Entreprise', 'Société', 'Institution publique', 'ONG / organisation'];
 function pageContact(lock) {
   const c = C(), lp = lock && POLES.find(x => x.id === lock);
-  return `${pageTop(lp ? 'Devis — ' + lp.name : 'Demander un devis', 'Décrivez votre projet. Votre message est préparé pour WhatsApp : vous l’envoyez en un geste, et nous vous répondons rapidement.', 'mail', lp ? `<a href="#${lp.id}">${esc(lp.name)}</a>` : '', 'Devis')}
+  return `${pageTop(lp ? 'Contactez-nous — ' + lp.name : 'Contactez-nous', 'Remplissez le formulaire, puis envoyez votre message par WhatsApp ou par e-mail. Notre équipe vous recontacte pour discuter de votre projet.', 'mail', lp ? `<a href="#${lp.id}">${esc(lp.name)}</a>` : '', 'Contact')}
   <section class="band"><div class="wrap two" style="align-items:start">
-   <form class="form" id="qf">
-    <label>Nom complet<input id="q-nom" required autocomplete="name"></label>
-    <label>Société<input id="q-soc" autocomplete="organization"></label>
-    <label>Pays / ville<input id="q-pays"></label>
-    <label>Téléphone<input id="q-tel" type="tel" autocomplete="tel"></label>
+   <form class="form" id="qf" novalidate>
+    <label class="full">Nom complet *<input id="q-nom" required autocomplete="name" placeholder="Prénom et nom"></label>
+    <label>Vous êtes *<select id="q-type" required><option value="">Choisissez…</option>${CLIENT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></label>
+    <label id="q-soc-l" hidden>Nom de l’entreprise / organisation<input id="q-soc" autocomplete="organization"></label>
+    <label>Pays *<input id="q-pays" list="q-pays-l" required value="République Démocratique du Congo" autocomplete="country-name"><datalist id="q-pays-l">${COUNTRIES.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>
+    <label>Ville *<input id="q-ville" required autocomplete="address-level2" placeholder="Kinshasa"></label>
+    <label class="full">Adresse<input id="q-adr" autocomplete="street-address" placeholder="Avenue, numéro, quartier, commune"></label>
+    <label>Téléphone *<input id="q-tel" type="tel" required autocomplete="tel" placeholder="+243 …"></label>
+    <label>E-mail<input id="q-mail" type="email" autocomplete="email" placeholder="vous@exemple.com"></label>
     ${lp ? `<label>Pôle<input value="${esc(lp.name)}" readonly aria-readonly="true" class="locked"><input type="hidden" id="q-pole" value="${lp.id}"></label>`
-      : `<label>Pôle<select id="q-pole">${POLES.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>`}
-    <label>Option<select id="q-opt"></select></label>
-    <label class="full">Votre besoin<textarea id="q-msg" required placeholder="Nature des travaux ou des produits, quantités, lieu, délai souhaité…"></textarea></label>
-    <div class="full" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn red" type="submit">Préparer le message WhatsApp</button><button class="btn ghost" type="button" id="q-copy">Copier le message</button></div>
-    <p class="full note" id="q-out"></p>
+      : `<label>Pôle *<select id="q-pole" required><option value="">Choisissez d’abord un pôle…</option>${POLES.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label>`}
+    <label>Service souhaité *<select id="q-opt" required disabled><option value="">Choisissez d’abord un pôle</option></select></label>
+    <label class="full">Décrivez vos besoins *<textarea id="q-msg" required placeholder="Nature des travaux ou des produits, quantités, lieu, délai souhaité…"></textarea></label>
+    <p class="full note" id="q-err" role="alert"></p>
+    <div class="full" style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn red" type="submit">Envoyer le message</button><button class="btn ghost" type="button" id="q-copy">Copier le message</button></div>
+    <div class="full sendbox" id="q-out" hidden></div>
    </form>
    <div class="cinfo">
     <div><b>Téléphone / WhatsApp</b><span>${esc(c.phone1)}</span></div>
@@ -534,10 +540,24 @@ function pageContact(lock) {
     <div><b>Siège social</b><span>${esc(c.siege)}</span></div>
    </div></div><p class="wrap" style="margin-top:22px">${backBtn()}</p></section>`;
 }
-function fillOpts() { const s = $('#q-pole'), o = $('#q-opt'); if (!s || !o) return; const p = POLES.find(x => x.id === s.value) || POLES[0]; o.innerHTML = ['Je ne sais pas encore', ...p.options.map(x => x.name)].map(x => `<option ${x === pre.option ? 'selected' : ''}>${esc(x)}</option>`).join(''); }
+function fillOpts() {
+  const s = $('#q-pole'), o = $('#q-opt'); if (!s || !o) return;
+  const p = POLES.find(x => x.id === s.value);
+  if (!p) { o.disabled = true; o.innerHTML = '<option value="">Choisissez d’abord un pôle</option>'; return; }
+  o.disabled = false;
+  o.innerHTML = '<option value="">Choisissez un service…</option>' + p.options.map(op => op.subs.map(sb => `<optgroup label="${esc(op.name + ' · ' + sb.t)}">${[...sb.items, ...(sb.more || [])].map(it => `<option>${esc(it)}</option>`).join('')}</optgroup>`).join('')).join('')
+    + `<optgroup label="Autre"><option>Autre besoin (précisé dans la description)</option></optgroup>`;
+  if (pre.option) { const g = [...o.querySelectorAll('optgroup')].find(x => x.label.startsWith(pre.option + ' · ')); if (g && g.firstElementChild) g.firstElementChild.selected = true; }
+}
 function quoteText() {
   const v = id => ($('#' + id)?.value || '').trim(); const p = POLES.find(x => x.id === v('q-pole'));
-  return `Bonjour Colombe Blanche Services,\nDemande de devis — ${p ? p.name : ''} / ${v('q-opt')}\nNom : ${v('q-nom')}\nSociété : ${v('q-soc')}\nPays / ville : ${v('q-pays')}\nTéléphone : ${v('q-tel')}\n\n${v('q-msg')}`;
+  const L = [['Nom', v('q-nom')], ['Profil', v('q-type')], ['Entreprise / organisation', v('q-soc')], ['Pays', v('q-pays')], ['Ville', v('q-ville')], ['Adresse', v('q-adr')], ['Téléphone', v('q-tel')], ['E-mail', v('q-mail')], ['Pôle', p ? p.name : ''], ['Service souhaité', v('q-opt')]].filter(([, x]) => x);
+  return `Bonjour Colombe Blanche Services,\n\n${L.map(([a, b]) => a + ' : ' + b).join('\n')}\n\nMes besoins :\n${v('q-msg')}`;
+}
+function quoteCheck() {
+  const miss = [['q-nom', 'nom complet'], ['q-type', 'profil'], ['q-pays', 'pays'], ['q-ville', 'ville'], ['q-tel', 'téléphone'], ['q-pole', 'pôle'], ['q-opt', 'service souhaité'], ['q-msg', 'description de vos besoins']].filter(([id]) => !($('#' + id)?.value || '').trim()).map(x => x[1]);
+  const m = $('#q-mail')?.value.trim(); if (m && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) miss.push('e-mail valide');
+  $('#q-err').textContent = miss.length ? 'À compléter : ' + miss.join(', ') + '.' : ''; return !miss.length;
 }
 
 /* ---------- ADMINISTRATION ---------- */
@@ -649,7 +669,7 @@ function pageAdmin(r) {
       </div>
       <div class="agrid2">
        <div class="panel"><h3>Activité récente</h3>${(S.log || []).length ? `<ul class="log">${S.log.slice(0, 8).map(l => `<li><span>${esc(l.m)}</span><small>${esc(when(l.at))}</small></li>`).join('')}</ul>` : '<p class="note">Aucune modification enregistrée pour l’instant.</p>'}</div>
-       <div class="panel"><h3>Accès rapides au site</h3><div class="qlinks">${[['accueil', 'Accueil'], ['realisations', 'Réalisations'], ['actualites', 'Actualités'], ['carrieres', 'Carrières'], ['entreprise', 'L’entreprise'], ['contact', 'Page devis']].map(([h, t]) => `<a href="#${h}">${ico('eye')}${esc(t)}</a>`).join('')}</div></div>
+       <div class="panel"><h3>Accès rapides au site</h3><div class="qlinks">${[['accueil', 'Accueil'], ['realisations', 'Réalisations'], ['actualites', 'Actualités'], ['carrieres', 'Carrières'], ['entreprise', 'L’entreprise'], ['contact', 'Page contact']].map(([h, t]) => `<a href="#${h}">${ico('eye')}${esc(t)}</a>`).join('')}</div></div>
       </div>
       <div class="panel"><h3>Modules</h3><div class="mods">${AMODS.slice(1).map(([h, t, ic]) => `<a href="#${h}"><span class="ic">${ico(ic)}</span><b>${esc(t)}</b><span class="go">Ouvrir →</span></a>`).join('')}</div></div>`);
   }
@@ -686,13 +706,13 @@ function pageAdmin(r) {
 
   if (r.startsWith('admin-pub-')) { const id = r.slice(10), isNew = id === 'new', a = isNew ? {} : (S.ads || []).find(x => x.id === id);
     if (!a) return aShell(r, [lk('admin-pubs', 'Publicités')], 'Publicité introuvable', '', '', '');
-    const links = [['#contact', 'Page devis'], ...POLES.map(p => ['#' + p.id, p.name]), ['wa', 'WhatsApp']], cur = a.link && /^https:\/\/wa\.me/.test(a.link) ? 'wa' : a.link;
+    const links = [['#contact', 'Page contact'], ...POLES.map(p => ['#' + p.id, p.name]), ['wa', 'WhatsApp']], cur = a.link && /^https:\/\/wa\.me/.test(a.link) ? 'wa' : a.link;
     return aShell(r, [lk('admin-pubs', 'Publicités'), isNew ? 'Nouvelle' : esc(a.title)], isNew ? 'Nouvelle publicité' : 'Modifier la publicité', isNew ? 'Remplissez les champs puis enregistrez.' : '', !isNew ? `<button class="btn sm red" data-adx="${esc(a.id)}">Supprimer</button>` : '',
       `<div class="edit2"><form class="panel form" id="adf" data-id="${esc(isNew ? '' : a.id)}">
         <label>Étiquette<input id="ad-tag" value="${esc(a.tag || '')}" placeholder="Promotion, Nouveau service, Recrutement…"></label>
         <label>Titre<input id="ad-title" required value="${esc(a.title || '')}"></label>
         <label class="full">Texte<textarea id="ad-text" required>${esc(a.text || '')}</textarea></label>
-        <label>Texte du bouton<input id="ad-cta" value="${esc(a.cta || '')}" placeholder="Demander un devis"></label>
+        <label>Texte du bouton<input id="ad-cta" value="${esc(a.cta || '')}" placeholder="Contactez-nous"></label>
         <label>Lien du bouton<select id="ad-link">${links.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
         ${ASSETS ? `<label class="full">Image ${safeUrl(a.img) ? '(remplacer)' : '(facultative)'}<input type="file" accept="image/*" id="ad-img"></label>` : ''}
         <label class="full chk"><input type="checkbox" id="ad-on" ${a.active !== false ? 'checked' : ''}> Afficher sur le site</label>
@@ -816,7 +836,7 @@ function ask(text, ok) { const d = $('#dlg'); $('#dlg-t').textContent = text; d.
 function refreshBar() { const old = $('.pubbar'); if (!old) return; const tmp = document.createElement('div'); tmp.innerHTML = pageAdmin(route()); const nb = tmp.querySelector('.pubbar'); if (nb) old.replaceWith(nb); }
 
 /* ---------- routeur, historique sans boucle ---------- */
-const ROUTES = ['accueil', ...POLES.map(p => p.id), ...POLES.map(p => 'metier-' + p.id), ...POLES.map(p => 'devis-' + p.id), 'entreprise', 'realisations', 'partenaires', 'actualites', 'carrieres', 'faq', 'contact', 'admin'];
+const ROUTES = ['accueil', ...POLES.map(p => p.id), ...POLES.map(p => 'metier-' + p.id), ...POLES.map(p => 'contact-' + p.id), 'entreprise', 'realisations', 'partenaires', 'actualites', 'carrieres', 'faq', 'contact', 'admin'];
 function route() { const h = location.hash.slice(1); return ROUTES.includes(h) || /^admin-[A-Za-z0-9-]+$/.test(h) ? h : 'accueil'; }
 const parentOf = r => r.startsWith('admin-image-') ? 'admin-images-' + ((allImgs().find(i => i.id === r.slice(12)) || {}).sec || '') : r.startsWith('admin-images-') ? 'admin-images'
   : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-avis-') ? 'admin-avis' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
@@ -825,7 +845,7 @@ const nav = h => { replaceNav = true; location.hash = h; };
 const histStack = [];
 function render(keepScroll) {
   const r = route(), p = POLES.find(x => x.id === r);
-  const mp = r.startsWith('metier-') && POLES.find(x => 'metier-' + x.id === r), dp = r.startsWith('devis-') && POLES.find(x => 'devis-' + x.id === r);
+  const mp = r.startsWith('metier-') && POLES.find(x => 'metier-' + x.id === r), dp = r.startsWith('contact-') && POLES.find(x => 'contact-' + x.id === r);
   const isAdm = r === 'admin' || r.startsWith('admin-');
   const body = r === 'accueil' ? pageHome() : p ? pagePole(p) : mp ? pageMetier(mp) : dp ? pageContact(dp.id) : r === 'contact' ? pageContact('')
     : r === 'entreprise' ? pageEntreprise() : r === 'realisations' ? pageRealisations() : r === 'partenaires' ? pagePartenaires() : r === 'actualites' ? pageActualites()
@@ -903,6 +923,7 @@ document.addEventListener('keydown', e => { const lb = $('#lb'); if (!lb || !lb.
 document.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'q-pole') { pre.option = ''; return fillOpts(); }
+  if (t.id === 'q-type') { const l = $('#q-soc-l'); if (l) l.hidden = !t.value || t.value === 'Particulier'; return; }
   if (!ADMIN) return;
   if (d.cap !== undefined) { S.captions[d.cap] = t.value.trim(); return commit(false, 'Légende modifiée'); }
   if (d.grp !== undefined) { const a = S.added.find(x => x.id === d.grp); if (a) a.g = t.value.trim(); else { const i = IMGS.find(x => x.id === d.grp); if (i) i.g = t.value.trim(); S.captions['g:' + d.grp] = t.value.trim(); } return commit(false, 'Catégorie modifiée'); }
@@ -914,8 +935,12 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
-  if (f.id === 'qf') { const txt = quoteText(), c = C(); const wa = waLink(txt);
-    const out = $('#q-out'); out.innerHTML = `<a class="btn red" href="${esc(wa)}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a><br><span style="display:block;margin-top:10px">Ou envoyez-le par e-mail à ${esc(c.email)} avec le bouton « Copier le message ».</span>`; return; }
+  if (f.id === 'qf') { if (!quoteCheck()) return; const txt = quoteText(), c = C(), p = POLES.find(x => x.id === ($('#q-pole')?.value || ''));
+    const subj = 'Prise de contact — ' + (p ? p.name : 'Colombe Blanche Services') + ' — ' + ($('#q-nom').value || '').trim();
+    const mail = 'mailto:' + c.email + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(txt);
+    const out = $('#q-out'); out.hidden = false;
+    out.innerHTML = `<b>Comment souhaitez-vous envoyer votre message ?</b><div class="sendrow"><a class="btn wa" href="${esc(waLink(txt))}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><a class="btn" href="${esc(mail)}">${ico('mail')} E-mail</a></div><span class="note">WhatsApp : ${esc(c.phone1)} · E-mail : ${esc(c.email)}</span>`;
+    out.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (f.id === 'cf') { const v = id => ($('#' + id)?.value || '').trim(); const txt = `Bonjour Colombe Blanche Services,\nCandidature : ${v('c-poste') || 'candidature spontanée'}\nNom : ${v('c-nom')}\nTéléphone : ${v('c-tel')}\n\n${v('c-msg')}`;
     $('#c-out').innerHTML = `<a class="btn red" href="${esc(waLink(txt))}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a>`; return; }
   if (f.id === 'lgf' && SB) { login.email = ($('#lg-email').value || '').trim().toLowerCase(); login.busy = true; login.msg = ''; render(true);
