@@ -363,3 +363,11 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:600}label.chk inp
 .tips div{border-top:3px solid var(--red);background:var(--bg2);border-radius:0 0 12px 12px;padding:14px}
 .tips b{display:block;font-size:15px}.tips span{font-size:13.5px;color:var(--mut)}
 @media(max-width:700px){.tips{grid-template-columns:minmax(0,1fr)}}
+/* v5 : avis partenaires */
+.reviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px;margin-top:26px}.reviews.one{margin:0;grid-template-columns:minmax(0,1fr)}
+.rev{margin:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 24px #0b1a3a0d}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.stars{color:var(--gold);font-size:18px;letter-spacing:2px}.stars i{color:var(--line);font-style:normal}
+.vbadge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#1f9d55;background:#1f9d5518;padding:4px 10px;border-radius:99px}.vbadge svg{width:14px;height:14px}
+.rev blockquote{margin:0;font-size:16px;line-height:1.7;flex:1}.rev blockquote::before{content:"“";font:800 40px/0 "Outfit";color:var(--blue2);vertical-align:-14px;margin-right:4px}
+.rev figcaption{display:flex;align-items:center;gap:12px;padding:0;color:var(--ink)}.rev figcaption small{display:block;color:var(--mut);font-size:13px}

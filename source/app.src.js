@@ -18,7 +18,7 @@ const DEF_COMPANY = {
   rccm: 'CD/KNG/RCCM/24-2-3254', idnat: '01-C1006-N61590E', nif: 'A2505199E', cnss: '1016367400',
   acte: '24/KNG/IM/453464', gerant: 'Ir. Elie INKAMBA MOYOKA'
 };
-const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], log: [], org: { dg: '', div: {}, team: [] } });
+const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], reviews: [], log: [], org: { dg: '', div: {}, team: [] } });
 const ART_TXT = window.CB_ARTICLES || {};
 function norm(s) { const b = blank(); s = s && typeof s === 'object' ? s : {}; for (const k in b) if (s[k] === undefined) s[k] = b[k]; s.org = Object.assign(b.org, s.org || {}); return s; }
 PUB = norm(PUB);
@@ -264,7 +264,7 @@ function footer() {
   <div><img src="img/logo-light.png" alt="" style="width:150px;margin-bottom:14px"><p>Entreprise multisectorielle de droit congolais, au service du développement de la RDC et au-delà : travail bien fait, respect des accords et transparence.</p></div>
   <div><h4>Entreprise</h4><ul><li><a href="#entreprise">Qui sommes-nous</a></li><li><a href="#entreprise" data-to="entreprise:e-gouv">Gouvernance</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#partenaires">Partenaires</a></li></ul></div>
   <div><h4>Ressources</h4><ul><li><a href="#actualites">Actualités</a></li><li><a href="#carrieres">Carrières</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact" data-general="1">Demander un devis</a></li></ul></div>
-  <div><h4>Contact</h4><a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} Écrire sur WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
+  <div><h4>Contact</h4><a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
   </div><div class="base"><span>© ${new Date().getFullYear()} ${esc(c.name)} · RCCM ${esc(c.rccm)} · Id. Nat ${esc(c.idnat)}</span><span>Société à responsabilité limitée régie par l’Acte uniforme OHADA</span></div></div></footer>`;
 }
 const waLink = (txt) => 'https://wa.me/' + String(C().whatsapp).replace(/\D/g, '') + (txt ? '?text=' + encodeURIComponent(txt) : '');
@@ -367,7 +367,15 @@ ${vitrineBands()}
 ${par.length ? `<section class="band alt" id="s-partenaires"><div class="wrap"><div class="rowhead"><div><span class="kick">Partenaires</span><h2>Ils nous font confiance</h2></div><a class="btn ghost sm" href="#partenaires">Devenir partenaire</a></div>
  <div class="partners">${par.map(i => `<div title="${esc(i.cap)}"><img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy"></div>`).join('')}</div></div></section>` : ''}
 
+${reviewsBlock()}
 <section class="band"><div class="wrap"><div class="ctaband"><div><h3>Un projet en RDC ou depuis l’étranger ?</h3><p>Décrivez votre besoin : nous revenons vers vous avec une étude et un devis.</p></div><a class="btn light" href="#contact" data-general="1">Demander un devis</a></div></div></section>`;
+}
+const STARS = n => `<span class="stars" aria-label="${n} sur 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+function reviewsBlock(head = true) {
+  const rv = (S.reviews || []).filter(r => r.active !== false && r.t); if (!rv.length) return '';
+  return `<section class="band" id="s-avis"><div class="wrap">${head ? '<span class="kick">Avis de nos partenaires</span><h2>Ils ont travaillé avec nous</h2>' : ''}
+   <div class="reviews">${rv.map(r => { const ph = safeUrl(r.ph); return `<figure class="rev"><div class="rtop">${STARS(Math.max(1, Math.min(5, +r.st || 5)))}<span class="vbadge">${ico('check')} Partenaire vérifié</span></div><blockquote>${esc(r.t)}</blockquote>
+    <figcaption><span class="oph sm">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(r.n))}</span><span><b>${esc(r.n)}</b><small>${esc([r.r, r.co].filter(Boolean).join(' · '))}</small></span></figcaption></figure>`; }).join('')}</div></div></section>`;
 }
 function divCards() {
   return `<div class="divs">${DIVS.map((d, n) => { const p = POLES.find(x => x.id === d.pole); return `<a class="divc" href="#metier-${d.pole}"><span class="num">${n + 1}</span><span class="ic">${ico(p.icon)}</span><h3>${esc(d.name)}</h3><p>${esc(d.hook)}</p><span class="go">Lire le détail →</span></a>`; }).join('')}</div>`;
@@ -455,6 +463,7 @@ function pagePartenaires() {
   const par = imgs('partenaires');
   return `${pageTop('Nos partenaires', 'Des entreprises et organisations avec lesquelles nous construisons des relations durables.', 'users', 'Partenaires')}
   <section class="band"><div class="wrap"><div class="partners">${par.map(i => `<div title="${esc(i.cap)}"><img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy"></div>`).join('')}</div></div></section>
+  ${reviewsBlock()}
   <section class="band alt"><div class="wrap two"><div><span class="kick">Devenir partenaire</span><h2>Grandissons ensemble</h2>
    <p class="lead">Fournisseurs, sous-traitants, investisseurs, transporteurs, importateurs ou institutions : nous sommes ouverts aux partenariats sérieux et durables.</p>
    <ul class="plist"><li>Fournisseurs de matériaux, d’équipements et de marchandises</li><li>Sous-traitants spécialisés du bâtiment et des travaux publics</li><li>Partenaires logistiques et transitaires</li><li>Investisseurs et porteurs de projets en RDC</li><li>Institutions, ONG et organisations de développement</li></ul>
@@ -527,7 +536,7 @@ function quoteText() {
 /* ---------- ADMINISTRATION ---------- */
 const AMODS = [
   ['admin', 'Tableau de bord', 'chart'], ['admin-images', 'Images du site', 'img'], ['admin-pubs', 'Publicités', 'mega'],
-  ['admin-emplois', 'Offres d’emploi', 'users'], ['admin-organigramme', 'Organigramme', 'org'], ['admin-acces', 'Accès et pouvoirs', 'shield'],
+  ['admin-emplois', 'Offres d’emploi', 'users'], ['admin-avis', 'Avis partenaires', 'star'], ['admin-organigramme', 'Organigramme', 'org'], ['admin-acces', 'Accès et pouvoirs', 'shield'],
   ['admin-coordonnees', 'Coordonnées', 'phone'], ['admin-statuts', 'Fiche statutaire', 'doc']
 ];
 Object.assign(P, {
@@ -537,7 +546,7 @@ Object.assign(P, {
   org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/>',
   doc: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  check: '<path d="M5 12l5 5L20 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  check: '<path d="M5 12l5 5L20 7"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 });
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const when = t => { if (!t) return '—'; const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
@@ -583,7 +592,7 @@ function logIt(msg) { S.log = [{ at: Date.now(), m: msg }, ...(S.log || [])].sli
 
 /* structure commune des pages d'administration */
 function aShell(r, crumbs, title, sub, actions, body) {
-  const mod = r.startsWith('admin-poste') ? AMODS[4] : AMODS.find(m => r === m[0] || (m[0] !== 'admin' && r.startsWith(m[0].replace(/s$/, '')))) || AMODS[0];
+  const mod = r.startsWith('admin-poste') ? AMODS.find(m => m[0] === 'admin-organigramme') : AMODS.find(m => r === m[0] || (m[0] !== 'admin' && r.startsWith(m[0].replace(/s$/, '')))) || AMODS[0];
   return `<section class="adm"><div class="adm-shell">
    <nav class="side" aria-label="Administration"><div class="side-h"><img src="img/logo-dark.png" alt=""><span><b>Administration</b><small>Colombe Blanche</small></span></div>
     ${AMODS.map(([h, t, ic]) => `<a href="#${h}" class="${mod[0] === h ? 'on' : ''}"><span class="ic">${ico(ic)}</span>${esc(t)}</a>`).join('')}
@@ -610,6 +619,7 @@ function pageAdmin(r) {
       ['Au moins une publicité active sur l’accueil', ads.some(a => a.active !== false), 'admin-pubs'],
       ['Responsables de l’organigramme nommés', filled >= Math.ceil(posts / 2), 'admin-organigramme'],
       ['Photos des responsables ajoutées', withPh >= 3, 'admin-organigramme'],
+      ['Au moins un avis partenaire publié', (S.reviews || []).some(x => x.active !== false), 'admin-avis'],
       ['Au moins une offre d’emploi publiée', jobs.some(j => j.active !== false), 'admin-emplois'],
       ['Toutes les modifications publiées', !draftDirty, 'admin']];
     const pct = Math.round(checks.filter(x => x[1]).length / checks.length * 100);
@@ -696,6 +706,26 @@ function pageAdmin(r) {
     return aShell(r, [lk('admin-organigramme', 'Organigramme'), esc(n.t)], n.t, par ? 'Rattaché à : ' + par.t : 'Sommet de l’organigramme', `<a class="btn sm" href="#admin-poste-new-${esc(n.id)}">${ico('plus')} Ajouter un subordonné</a>${n.p && n.id !== 'pdg' ? `<button class="btn sm red" data-pox="${esc(n.id)}">Supprimer le poste</button>` : ''}`,
       posteForm(n, false) + (ch.length ? `<div class="panel"><h3>Postes subordonnés</h3><div class="mods">${ch.map(x => `<a href="#admin-poste-${esc(x.id)}"><span class="oph sm">${face(safeUrl(x.ph), x.n)}</span><b>${esc(x.t)}</b><span class="note">${esc(x.n || 'À pourvoir')}</span></a>`).join('')}</div></div>` : '')); }
 
+  if (r === 'admin-avis') { const rv = S.reviews || [];
+    return aShell(r, ['Avis partenaires'], 'Avis partenaires', 'Avis de partenaires et clients réels. Ils s’affichent sur l’accueil et la page Partenaires.', `<a class="btn sm" href="#admin-avis-new">${ico('plus')} Nouvel avis</a>`,
+      `<div class="panel note" style="margin-bottom:14px">N’ajoutez que des avis réellement donnés par vos partenaires, avec leur accord pour publier leur nom, leur fonction et leur photo. Le badge « Partenaire vérifié » s’affiche sur chaque avis.</div>` +
+      (rv.length ? `<div class="alist">${rv.map((x, n) => `<div class="aitem"><a class="aimgs" href="#admin-avis-${esc(x.id)}">${safeUrl(x.ph) ? `<img src="${esc(x.ph)}" alt="">` : `<span class="ic">${ico('star')}</span>`}</a><a class="atx" href="#admin-avis-${esc(x.id)}"><b>${esc(x.n)}${x.co ? ' · ' + esc(x.co) : ''}</b><span>${esc(x.t)}</span></a><span class="badge ${x.active !== false ? 'on' : ''}">${x.active !== false ? 'Affiché' : 'Masqué'}</span><div class="aops"><button class="btn sm ghost" data-rvt="${n}">${x.active !== false ? 'Masquer' : 'Afficher'}</button><a class="btn sm" href="#admin-avis-${esc(x.id)}">Ouvrir</a></div></div>`).join('')}</div>`
+       : `<div class="empty"><span class="ic">${ico('star')}</span><h3>Aucun avis pour l’instant</h3><p>Ajoutez le premier avis d’un partenaire avec qui vous avez travaillé. La rubrique apparaît sur le site dès le premier avis publié.</p><a class="btn" href="#admin-avis-new">Ajouter un avis</a></div>`)); }
+  if (r.startsWith('admin-avis-')) { const id = r.slice(11), isNew = id === 'new', x = isNew ? { st: 5 } : (S.reviews || []).find(y => y.id === id);
+    if (!x) return aShell(r, [lk('admin-avis', 'Avis partenaires')], 'Avis introuvable', '', '', '');
+    return aShell(r, [lk('admin-avis', 'Avis partenaires'), isNew ? 'Nouveau' : esc(x.n)], isNew ? 'Nouvel avis' : 'Modifier l’avis', '', !isNew ? `<button class="btn sm red" data-rvx="${esc(x.id)}">Supprimer</button>` : '',
+      `<div class="edit2"><form class="panel form" id="rvf" data-id="${esc(isNew ? '' : x.id)}">
+        <label>Nom de la personne<input id="rv-n" required value="${esc(x.n || '')}"></label>
+        <label>Fonction<input id="rv-r" value="${esc(x.r || '')}" placeholder="Directeur, Gérant…"></label>
+        <label>Entreprise / organisation<input id="rv-co" value="${esc(x.co || '')}"></label>
+        <label>Note<select id="rv-st">${[5, 4, 3, 2, 1].map(k => `<option value="${k}" ${+x.st === k ? 'selected' : ''}>${k} étoile${k > 1 ? 's' : ''}</option>`).join('')}</select></label>
+        <label class="full">Avis (texte exact du partenaire)<textarea id="rv-t" required>${esc(x.t || '')}</textarea></label>
+        ${ASSETS ? `<label class="full">Photo ${safeUrl(x.ph) ? '(remplacer)' : '(facultative)'}<input type="file" accept="image/*" id="rv-ph"></label>` : ''}
+        <label class="full chk"><input type="checkbox" id="rv-ok" required ${isNew ? '' : 'checked'}> Le partenaire a donné son accord pour publier cet avis</label>
+        <label class="full chk"><input type="checkbox" id="rv-on" ${x.active !== false ? 'checked' : ''}> Afficher sur le site</label>
+        <div class="full"><button class="btn" type="submit">Enregistrer</button></div></form>
+       <div><p class="note" style="margin:0 0 8px">Aperçu</p>${isNew ? '<div class="panel note">L’aperçu apparaît après l’enregistrement.</div>' : `<div class="reviews one"><figure class="rev"><div class="rtop">${STARS(+x.st || 5)}<span class="vbadge">${ico('check')} Partenaire vérifié</span></div><blockquote>${esc(x.t)}</blockquote><figcaption><span class="oph sm">${safeUrl(x.ph) ? `<img src="${esc(x.ph)}" alt="">` : esc(initials(x.n))}</span><span><b>${esc(x.n)}</b><small>${esc([x.r, x.co].filter(Boolean).join(' · '))}</small></span></figcaption></figure></div>`}</div></div>`); }
+
   if (r === 'admin-acces') return aShell(r, ['Accès et pouvoirs'], 'Accès et pouvoirs', 'Qui décide quoi, selon les statuts d’août 2024, et qui accède à cet espace.', '', `<div class="panel"><h3>Pouvoirs selon les statuts</h3><div class="scroll"><table class="tbl"><thead><tr><th>Organe</th><th>Pouvoirs</th><th>Articles</th></tr></thead><tbody>
     <tr><td><b>Assemblée générale ordinaire</b></td><td>Approuve les comptes (au plus tard le 31 mars), nomme et révoque le gérant, fixe sa rémunération, affecte les résultats. Majorité : plus de la moitié des parts ; en 2e convocation, majorité des votes émis.</td><td>18, 30, 33, 37</td></tr>
     <tr><td><b>Assemblée générale extraordinaire</b></td><td>Modifie les statuts, agrée les nouveaux associés, transfère le siège hors de Kinshasa. Majorité : trois quarts des parts (moitié pour une augmentation de capital par incorporation de réserves).</td><td>4, 31, 34</td></tr>
@@ -764,7 +794,7 @@ function refreshBar() { const old = $('.pubbar'); if (!old) return; const tmp = 
 const ROUTES = ['accueil', ...POLES.map(p => p.id), ...POLES.map(p => 'metier-' + p.id), ...POLES.map(p => 'devis-' + p.id), 'entreprise', 'realisations', 'partenaires', 'actualites', 'carrieres', 'faq', 'contact', 'admin'];
 function route() { const h = location.hash.slice(1); return ROUTES.includes(h) || /^admin-[A-Za-z0-9-]+$/.test(h) ? h : 'accueil'; }
 const parentOf = r => r.startsWith('admin-image-') ? 'admin-images-' + ((allImgs().find(i => i.id === r.slice(12)) || {}).sec || '') : r.startsWith('admin-images-') ? 'admin-images'
-  : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
+  : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-avis-') ? 'admin-avis' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
 let lastRoute = '', pendingSec = '', replaceNav = false;
 const nav = h => { replaceNav = true; location.hash = h; };
 const histStack = [];
@@ -834,6 +864,8 @@ document.addEventListener('click', async e => {
   if (d.adx) return ask('Supprimer cette publicité ?', () => { const a = S.ads.find(x => x.id === d.adx); S.ads = S.ads.filter(x => x.id !== d.adx); commit(false, 'Publicité supprimée : ' + (a ? a.title : '')); nav('admin-pubs'); });
   if (d.jbt) { const j = S.jobs[+d.jbt]; j.active = j.active === false; return commit(true, (j.active ? 'Offre rouverte : ' : 'Offre fermée : ') + j.t); }
   if (d.jbx) return ask('Supprimer cette offre d’emploi ?', () => { S.jobs = S.jobs.filter((x, n) => (x.id || 'j' + n) !== d.jbx); commit(false, 'Offre d’emploi supprimée'); nav('admin-emplois'); });
+  if (d.rvt) { const x = S.reviews[+d.rvt]; x.active = x.active === false; return commit(true, (x.active ? 'Avis affiché : ' : 'Avis masqué : ') + x.n); }
+  if (d.rvx) return ask('Supprimer cet avis ?', () => { S.reviews = S.reviews.filter(y => y.id !== d.rvx); commit(false, 'Avis supprimé'); nav('admin-avis'); });
   if (d.pox) return ask('Supprimer ce poste ? Ses subordonnés seront rattachés au poste supérieur.', () => { const ns = ensureNodes(), n = ns.find(x => x.id === d.pox); if (!n) return; ns.forEach(x => { if (x.p === n.id) x.p = n.p; }); S.org.nodes = ns.filter(x => x.id !== n.id); commit(false, 'Poste supprimé : ' + n.t); nav('admin-organigramme'); });
   if (d.porm) { const n = ensureNodes().find(x => x.id === d.porm); if (n) { delete n.ph; commit(true, 'Photo retirée : ' + n.t); } return; }
 });
@@ -865,6 +897,12 @@ document.addEventListener('submit', async e => {
   if (f.id === 'jbf') { const id = f.dataset.id, data = { t: v('jb-t'), l: v('jb-l'), c: v('jb-c'), d: v('jb-d'), active: on('jb-on') };
     if (id) { const j = S.jobs.find((x, n) => (x.id || 'j' + n) === id); Object.assign(j, data, { id }); commit(true, 'Offre modifiée : ' + data.t); toast('Enregistré. Pensez à publier.'); }
     else { S.jobs.unshift({ id: uid('j'), ...data }); commit(false, 'Offre créée : ' + data.t); toast('Offre créée. Pensez à publier.'); nav('admin-emplois'); }
+    return; }
+  if (f.id === 'rvf') { const fi = $('#rv-ph'); let ph = ''; if (fi && fi.files[0]) ph = (await upload(fi.files[0])) || '';
+    const id = f.dataset.id, data = { n: v('rv-n'), r: v('rv-r'), co: v('rv-co'), st: +v('rv-st') || 5, t: v('rv-t'), active: on('rv-on') };
+    S.reviews = S.reviews || [];
+    if (id) { const x = S.reviews.find(y => y.id === id); Object.assign(x, data); if (ph) x.ph = ph; commit(true, 'Avis modifié : ' + data.n); toast('Enregistré. Pensez à publier.'); }
+    else { S.reviews.unshift({ id: uid('rv'), ...data, ph, at: Date.now() }); commit(false, 'Avis ajouté : ' + data.n); toast('Avis ajouté. Pensez à publier.'); nav('admin-avis'); }
     return; }
   if (f.id === 'pof') { const ns = ensureNodes(), id = f.dataset.id;
     if (id) { const n = ns.find(x => x.id === id); const np = $('#po-p') ? v('po-p') : n.p; let a = np, bad = false; while (a) { if (a === n.id) { bad = true; break; } a = (ns.find(x => x.id === a) || {}).p; }
