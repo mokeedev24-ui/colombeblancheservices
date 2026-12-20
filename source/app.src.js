@@ -18,7 +18,7 @@ const DEF_COMPANY = {
   rccm: 'CD/KNG/RCCM/24-2-3254', idnat: '01-C1006-N61590E', nif: 'A2505199E', cnss: '1016367400',
   acte: '24/KNG/IM/453464', gerant: 'Ir. Elie INKAMBA MOYOKA'
 };
-const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], org: { dg: '', div: {}, team: [] } });
+const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], log: [], org: { dg: '', div: {}, team: [] } });
 const ART_TXT = window.CB_ARTICLES || {};
 function norm(s) { const b = blank(); s = s && typeof s === 'object' ? s : {}; for (const k in b) if (s[k] === undefined) s[k] = b[k]; s.org = Object.assign(b.org, s.org || {}); return s; }
 PUB = norm(PUB);
@@ -80,10 +80,15 @@ const IMGS = [
   { id: 'p27', sec: 'realisations', g: 'Équipes', src: 'img/p27.jpg', cap: 'Équipe technique et encadrement' },
   { id: 'p28', sec: 'realisations', g: 'Fondations', src: 'img/p28.jpg', cap: 'Soubassement et murs de fondation' },
   { id: 'p30', sec: 'commandement', src: 'img/p30.jpg', cap: 'Ouvrage en cours d’élévation' },
+  { id: 'v12', sec: 'vitrine', src: 'img/p12.jpg', cap: 'Bâtiment en élévation' },
+  { id: 'v19', sec: 'vitrine', src: 'img/p19.jpg', cap: 'Contrôle du ferraillage sur chantier' },
+  { id: 'v10', sec: 'vitrine', src: 'img/p10.jpg', cap: 'Engin de terrassement en action' },
+  { id: 'v18', sec: 'vitrine', src: 'img/p18.jpg', cap: 'Élévation des murs' },
+  { id: 'v20', sec: 'vitrine', src: 'img/p20.jpg', cap: 'Escalier en béton armé livré' },
   ...[['2','AS Capital'],['31','MOJES'],['32','Futuro-Tech Congo'],['33','AS Travel'],['34','AS Mining'],['35','AS Global Energy'],['36','AS Immo & Construction'],['37','AS Sport & Musique'],['38','AS Mode Style'],['39','AS Smart Agency'],['40','Max Italian Style Teamwear'],['41','Kisalu Santé'],['42','Anser'],['43','JP Silva Comércio & Serviços Lda'],['44','SATDL']]
     .map(([n, c]) => ({ id: 'l' + n, sec: 'partenaires', src: `img/partenaire${n}.jpg`, cap: c }))
 ];
-const SECS = { accueil: 'Bannière d’accueil', presentation: 'Présentation', historique: 'Brève historique', mission: 'Mission et objectifs', realisations: 'Réalisations', commandement: 'Chaîne de commandement', partenaires: 'Partenaires' };
+const SECS = { accueil: 'Bannière d’accueil', presentation: 'Présentation', historique: 'Brève historique', mission: 'Mission et objectifs', vitrine: 'Bandeaux de l’accueil', realisations: 'Réalisations', commandement: 'Chaîne de commandement', partenaires: 'Partenaires' };
 function allImgs() {
   return [...IMGS.map(i => ({ ...i, def: true })), ...(S.added || []).map(a => ({ ...a, def: false }))]
     .map(i => ({ ...i, src: safeUrl(S.replaced[i.id]) || safeUrl(i.src), cap: S.captions[i.id] ?? i.cap, off: !!S.hidden[i.id] }));
@@ -271,6 +276,19 @@ const photo = (i, ratio = '4/3') => i ? `<figure><div class="ph" style="aspect-r
 const adCard = a => { const im = safeUrl(a.img); const link = safeUrl(a.link); return `<article class="ad ${im ? '' : 'noimg'}">${im ? `<div class="ph"><img src="${esc(im)}" alt="${esc(a.title)}"></div>` : ''}<div class="tx"><span class="tag">${esc(a.tag || 'Annonce')}</span><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p>${a.cta ? `<a class="btn ${im ? 'red' : 'light'} sm" style="align-self:flex-start" href="${esc(link || '#contact')}">${esc(a.cta)}</a>` : ''}</div></article>`; };
 const pageTop = (title, text, icon, ...cr) => `<section class="phero"><div class="big-ic">${ico(icon)}</div><div class="wrap">${crumb(...cr)}<h1>${esc(title)}</h1><p>${esc(text)}</p></div></section>`;
 
+/* ---------- bandeaux vitrine (style « Mission et objectifs ») ---------- */
+const VITRINE = [
+ { id: 'v12', kick: 'Construire', title: 'Bâtir des ouvrages solides et durables', text: 'De la fondation à la toiture, nous réalisons des bâtiments qui résistent au temps : maisons, immeubles, bureaux, entrepôts et équipements publics.', pts: ['Plans et calculs par notre bureau d’études', 'Béton armé dosé et contrôlé', 'Finitions soignées'], link: 'metier-genie-civil' },
+ { id: 'v19', kick: 'Contrôler', title: 'La qualité vérifiée à chaque étape', text: 'Avant chaque coulage, le ferraillage est inspecté. Les matériaux sont contrôlés à leur arrivée et l’avancement est suivi au quotidien, avec des comptes rendus réguliers au client.', pts: ['Contrôle du ferraillage avant coulage', 'Suivi de chantier quotidien', 'Rapports d’avancement photo à l’appui'], link: 'metier-genie-civil' },
+ { id: 'v10', kick: 'Équiper', title: 'Des moyens matériels à la hauteur de vos projets', text: 'Engins de terrassement, camions et matériel de chantier : nous mobilisons les moyens nécessaires pour avancer vite et bien, en ville comme en province.', pts: ['Terrassement et nivellement', 'Transport des matériaux', 'Location d’engins avec chauffeur'], link: 'metier-transport' },
+ { id: 'v18', kick: 'Élever', title: 'Des équipes qualifiées, encadrées et équipées', text: 'Maçons, ferrailleurs, coffreurs, électriciens et plombiers travaillent sous la conduite de chefs d’équipe expérimentés, dans le respect strict des règles de sécurité.', pts: ['Équipements de protection individuelle', 'Encadrement permanent sur chantier', 'Savoir-faire congolais'], link: 'metier-genie-civil' },
+ { id: 'v20', kick: 'Livrer', title: 'Des ouvrages livrés, prêts à vivre', text: 'Réception avec le client, levée des réserves et suivi après livraison : notre engagement ne s’arrête pas à la remise des clés.', pts: ['Réception contradictoire', 'Levée des réserves', 'Suivi et entretien après livraison'], link: 'contact' }
+];
+function vitrineBands() {
+  return VITRINE.map((v, n) => { const im = img1(v.id); if (!im) return ''; const ph = photo(im, '4/5');
+    return `<section class="band vit ${n % 2 ? 'blue' : 'dark'}"><div class="wrap two">${n % 2 ? '' : ph}<div><span class="kick">${esc(v.kick)}</span><h2>${esc(v.title)}</h2><p class="lead">${esc(v.text)}</p><ul class="vpts">${v.pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn ${n % 2 ? 'light' : 'red'}" href="#${v.link}"${v.link === 'contact' ? ' data-general="1"' : ''}>${v.link === 'contact' ? 'Demander un devis' : 'En savoir plus'}</a></div>${n % 2 ? ph : ''}</div></section>`; }).join('');
+}
+
 /* ---------- ACCUEIL (fidèle à la présentation) ---------- */
 let galFilter = 'Tout';
 function pageHome() {
@@ -310,6 +328,8 @@ ${ads.length ? `<section class="band" style="padding-top:44px;padding-bottom:44p
  <p class="lead">Conformément à ses statuts, Colombe Blanche Services SARL se donne pour mission de réaliser des travaux de génie civil et de transport, d’effectuer différents services et ventes, et de travailler dans l’import-export et le commerce général.</p>
  <p>Son objectif : contribuer, avec ses capacités avérées dans ces domaines, au développement de la République Démocratique du Congo et même à travers le monde.</p></div>
 </div></section>
+
+${vitrineBands()}
 
 <section class="band alt" id="s-commandement"><div class="wrap">
  <div class="two" style="align-items:start"><div><span class="kick">Chaîne de commandement</span><h2>Cinq divisions, une seule direction</h2>
@@ -483,74 +503,223 @@ function quoteText() {
 }
 
 /* ---------- ADMINISTRATION ---------- */
-let atab = 'tableau';
-const TABS = [['tableau', 'Tableau de bord'], ['galerie', 'Images de l’accueil'], ['pubs', 'Publicités'], ['organi', 'Organigramme'], ['acces', 'Accès et pouvoirs'], ['emplois', 'Offres d’emploi'], ['infos', 'Coordonnées'], ['statuts', 'Fiche statutaire']];
-function pageAdmin() {
-  if (!ADMIN) return `<section class="band"><div class="wrap" style="text-align:center;max-width:620px"><span class="ic" style="display:inline-grid;width:64px;height:64px;border-radius:16px;background:var(--blue);color:#fff;place-items:center">${ico('shield')}</span><h2 style="margin-top:16px">Espace réservé à l’administration</h2><p class="lead" style="margin:0 auto">Cet espace est accessible uniquement aux personnes habilitées par la direction de Colombe Blanche Services SARL.</p><p style="margin-top:20px"><a class="btn" href="#accueil">Retour à l’accueil</a></p></div></section>`;
-  return `<section class="band" style="padding-top:32px"><div class="wrap">
-  <h2>Administration</h2>
-  <div class="pubbar ${draftDirty ? '' : 'clean'}"><span>${draftDirty ? 'Modifications non publiées : les clients voient encore l’ancienne version.' : 'Tout est publié. Les clients voient la version actuelle.'}</span>
-   <span style="display:flex;gap:8px;flex-wrap:wrap">${draftDirty ? '<button class="btn sm ghost" id="a-discard">Annuler les modifications</button><button class="btn sm" id="a-publish">Publier sur le site</button>' : ''}</span></div>
-  <div class="adm-shell"><nav class="side">${TABS.map(([k, t]) => `<button data-at="${k}" class="${k === atab ? 'on' : ''}">${esc(t)}</button>`).join('')}</nav><div id="apanel">${adminPanel()}</div></div></div></section>`;
+const AMODS = [
+  ['admin', 'Tableau de bord', 'chart'], ['admin-images', 'Images du site', 'img'], ['admin-pubs', 'Publicités', 'mega'],
+  ['admin-emplois', 'Offres d’emploi', 'users'], ['admin-organigramme', 'Organigramme', 'org'], ['admin-acces', 'Accès et pouvoirs', 'shield'],
+  ['admin-coordonnees', 'Coordonnées', 'phone'], ['admin-statuts', 'Fiche statutaire', 'doc']
+];
+Object.assign(P, {
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  mega: '<path d="M3 11v3l12 5V6L3 11zM15 8.5a4 4 0 0 1 0 7M6 15l1.5 5H10l-1-4.2"/>',
+  org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/>',
+  doc: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  check: '<path d="M5 12l5 5L20 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+});
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+const when = t => { if (!t) return '—'; const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+const PERSON = '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.6-4.4 4-7 8.5-7s7.9 2.6 8.5 7z"/></svg>';
+const face = (ph, name, organ) => ph ? `<img src="${esc(ph)}" alt="">` : organ ? 'AG' : name ? esc(initials(name)) : PERSON;
+const initials = n => String(n || '?').split(/\s+/).filter(w => /^[A-Za-zÀ-ÿ]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+
+/* organigramme : arbre de postes, avec photo */
+function orgNodes() {
+  if (Array.isArray(S.org.nodes) && S.org.nodes.length) return S.org.nodes;
+  const dv = S.org.div || {};
+  return [
+    { id: 'ag', p: '', t: 'Assemblée générale des associés', n: 'Elie INKAMBA MOYOKA · Patrick MOKUWA LIBGAKELO', organ: true },
+    { id: 'pdg', p: 'ag', t: 'Gérant statutaire — PDG', n: C().gerant },
+    { id: 'dg', p: 'pdg', t: 'Directeur général', n: S.org.dg || '' },
+    { id: 'sec', p: 'dg', t: 'Secrétaire de direction', n: '' },
+    { id: 'daf', p: 'dg', t: 'Responsable administratif et financier', n: '' },
+    { id: 'cpt', p: 'daf', t: 'Comptable', n: '' },
+    { id: 'cai', p: 'daf', t: 'Caissière', n: '' },
+    { id: 'gc', p: 'dg', t: 'Chef de division Génie civil', n: dv.gc || '' },
+    { id: 'gc1', p: 'gc', t: 'Chef de chantier', n: '' },
+    { id: 'tr', p: 'dg', t: 'Chef de division Transport', n: dv.tr || '' },
+    { id: 'tr1', p: 'tr', t: 'Responsable de flotte', n: '' },
+    { id: 'vs', p: 'dg', t: 'Chef de division Services et vente', n: dv.vs || '' },
+    { id: 'vs1', p: 'vs', t: 'Responsable commercial', n: '' },
+    { id: 'cg', p: 'dg', t: 'Chef de division Commerce général', n: dv.cg || '' },
+    { id: 'cg1', p: 'cg', t: 'Magasinier', n: '' },
+    { id: 'ie', p: 'dg', t: 'Chef de division Import et export', n: dv.ie || '' },
+    { id: 'ie1', p: 'ie', t: 'Agent de transit', n: '' }
+  ];
 }
-function adminPanel() {
-  const c = C(), all = allImgs();
-  if (atab === 'tableau') return `<div class="panel"><h3>Vue d’ensemble</h3><div class="stat"><div><b>${all.filter(i => !i.off).length}</b>images visibles</div><div><b>${all.filter(i => i.off).length}</b>images masquées</div><div><b>${(S.ads || []).filter(a => a.active !== false).length}</b>publicités actives</div><div><b>${(S.org.team || []).length}</b>membres de l’équipe</div></div>
-   <p class="note" style="margin-top:16px">Vos modifications sont d’abord gardées en brouillon dans ce navigateur. Elles ne deviennent visibles pour les clients qu’après avoir cliqué sur « Publier sur le site ».</p></div>
-   <div class="panel"><h3>Raccourcis</h3><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn sm" data-at="pubs">Créer une publicité</button><button class="btn sm" data-at="galerie">Gérer les images</button><button class="btn sm" data-at="organi">Mettre à jour l’organigramme</button><a class="btn sm ghost" href="#accueil">Voir le site</a></div></div>`;
-  if (atab === 'galerie') return Object.entries(SECS).map(([k, t]) => { const list = all.filter(i => i.sec === k); return `<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3 style="margin:0">${esc(t)} <span class="note">(${list.filter(i => !i.off).length} visibles)</span></h3>${ASSETS ? `<label class="btn sm" style="display:inline-flex">Ajouter une image<input type="file" accept="image/*" data-add="${k}" hidden></label>` : ''}</div>
-     <div class="agrid" style="margin-top:14px">${list.map(i => `<div class="aimg ${i.off ? 'off' : ''}"><div class="ph">${i.src ? `<img src="${esc(i.src)}" alt="" loading="lazy">` : ''}</div><div class="body">
-      <textarea data-cap="${esc(i.id)}" aria-label="Légende">${esc(i.cap)}</textarea>
-      ${k === 'realisations' ? `<input data-grp="${esc(i.id)}" value="${esc(i.g || '')}" placeholder="Catégorie" aria-label="Catégorie">` : ''}
-      <div class="row">${i.off ? `<button class="btn sm" data-show="${esc(i.id)}">Rétablir</button>` : `<button class="btn sm red" data-hide="${esc(i.id)}">${i.def ? 'Supprimer' : 'Masquer'}</button>`}
-      ${ASSETS ? `<label class="btn sm ghost">Remplacer<input type="file" accept="image/*" data-rep="${esc(i.id)}" hidden></label>` : ''}
-      ${!i.def ? `<button class="btn sm ghost" data-del="${esc(i.id)}">Effacer</button>` : ''}</div></div></div>`).join('')}</div></div>`; }).join('') + (ASSETS ? '' : '<p class="note">L’envoi d’images n’est pas disponible pour votre accès.</p>');
-  if (atab === 'pubs') return `<div class="panel"><h3>Nouvelle publicité</h3><form class="form" id="adf">
-    <label>Étiquette<input id="ad-tag" placeholder="Promotion, Nouveau service, Recrutement…"></label>
-    <label>Titre<input id="ad-title" required></label>
-    <label class="full">Texte<textarea id="ad-text" style="min-height:90px" required></textarea></label>
-    <label>Texte du bouton<input id="ad-cta" placeholder="Demander un devis"></label>
-    <label>Lien du bouton<select id="ad-link"><option value="#contact">Page devis</option>${POLES.map(p => `<option value="#${p.id}">${esc(p.name)}</option>`).join('')}<option value="wa">WhatsApp</option></select></label>
-    ${ASSETS ? '<label class="full">Image (facultative)<input type="file" accept="image/*" id="ad-img"></label>' : ''}
-    <div class="full"><button class="btn" type="submit">Ajouter la publicité</button></div></form></div>
-   <div class="panel"><h3>Publicités existantes</h3>${(S.ads || []).length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Publicité</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${S.ads.map((a, n) => `<tr><td><b>${esc(a.title)}</b><br><span class="note">${esc(a.text)}</span></td><td>${a.active !== false ? 'Active' : 'En pause'}</td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm ghost" data-adt="${n}">${a.active !== false ? 'Mettre en pause' : 'Activer'}</button>${n ? `<button class="btn sm ghost" data-adup="${n}">Monter</button>` : ''}<button class="btn sm red" data-adx="${n}">Supprimer</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Aucune publicité pour le moment. Elles s’affichent sous la bannière de l’accueil, dans la rubrique « À la une ».</p>'}</div>`;
-  if (atab === 'organi') { const o = S.org; return `<div class="panel"><h3>Responsables</h3><p class="note">Le Gérant statutaire est fixé par les statuts (art. 18). Renseignez les responsables de la Direction générale et des divisions.</p><div class="form">
-    <label class="full">Direction générale<input data-org="dg" value="${esc(o.dg)}" placeholder="Nom du Directeur général"></label>
-    ${DIVS.map(d => `<label>Division ${esc(d.name)}<input data-org="div.${d.id}" value="${esc((o.div || {})[d.id] || '')}" placeholder="Nom du responsable"></label>`).join('')}</div></div>
-    <div class="panel"><h3>Organigramme complet (réservé à l’administration)</h3>${orgChart()}</div>
-    <div class="panel"><h3>Équipe</h3><form class="form" id="tmf"><label>Nom<input id="tm-n" required></label><label>Fonction<input id="tm-f" required></label><label>Division<select id="tm-d"><option>Direction générale</option>${DIVS.map(d => `<option>${esc(d.name)}</option>`).join('')}</select></label><label>Téléphone<input id="tm-t" type="tel"></label><div class="full"><button class="btn sm" type="submit">Ajouter</button></div></form>
-    ${(o.team || []).length ? `<div class="scroll" style="margin-top:14px"><table class="tbl"><thead><tr><th>Nom</th><th>Fonction</th><th>Division</th><th>Téléphone</th><th></th></tr></thead><tbody>${o.team.map((m, n) => `<tr><td>${esc(m.n)}</td><td>${esc(m.f)}</td><td>${esc(m.d)}</td><td>${esc(m.t)}</td><td><button class="btn sm ghost" data-tmx="${n}">Retirer</button></td></tr>`).join('')}</tbody></table></div>` : ''}<p class="note">La liste de l’équipe reste dans l’espace administration ; seuls les responsables apparaissent sur l’organigramme public.</p></div>`; }
-  if (atab === 'acces') return `<div class="panel"><h3>Pouvoirs selon les statuts</h3><div class="scroll"><table class="tbl"><thead><tr><th>Organe</th><th>Pouvoirs</th><th>Articles</th></tr></thead><tbody>
+function ensureNodes() { if (!Array.isArray(S.org.nodes) || !S.org.nodes.length) S.org.nodes = orgNodes().map(n => ({ ...n })); return S.org.nodes; }
+function orgTree() {
+  const ns = orgNodes(), kids = id => ns.filter(n => n.p === id);
+  const card = n => { const ph = safeUrl(n.ph); return `<a class="onode ${n.organ ? 'organ' : ''} ${n.p === 'ag' ? 'chief' : ''}" href="#admin-poste-${esc(n.id)}"><span class="oph">${face(ph, n.n, n.organ)}</span><b>${esc(n.t)}</b><span>${esc(n.n || 'Poste à pourvoir')}</span></a>`; };
+  const branch = n => { const k = kids(n.id); return `<li>${card(n)}${k.length ? `<ul>${k.map(branch).join('')}</ul>` : ''}</li>`; };
+  const roots = ns.filter(n => !n.p || !ns.some(m => m.id === n.p));
+  return `<div class="treewrap"><ul class="tree">${roots.map(branch).join('')}</ul></div>`;
+}
+
+/* journal */
+function logIt(msg) { S.log = [{ at: Date.now(), m: msg }, ...(S.log || [])].slice(0, 30); }
+
+/* structure commune des pages d'administration */
+function aShell(r, crumbs, title, sub, actions, body) {
+  const mod = r.startsWith('admin-poste') ? AMODS[4] : AMODS.find(m => r === m[0] || (m[0] !== 'admin' && r.startsWith(m[0].replace(/s$/, '')))) || AMODS[0];
+  return `<section class="adm"><div class="adm-shell">
+   <nav class="side" aria-label="Administration"><div class="side-h"><img src="img/logo-dark.png" alt=""><span><b>Administration</b><small>Colombe Blanche</small></span></div>
+    ${AMODS.map(([h, t, ic]) => `<a href="#${h}" class="${mod[0] === h ? 'on' : ''}"><span class="ic">${ico(ic)}</span>${esc(t)}</a>`).join('')}
+    <a href="#accueil" class="out"><span class="ic">${ico('eye')}</span>Voir le site</a></nav>
+   <div class="amain">
+    <div class="pubbar ${draftDirty ? '' : 'clean'}"><span>${draftDirty ? 'Modifications en brouillon : les clients voient encore la version précédente.' : 'Tout est publié. Le site public est à jour.'}</span>
+     <span style="display:flex;gap:8px;flex-wrap:wrap">${draftDirty ? '<button class="btn sm ghost" id="a-discard">Annuler les modifications</button><button class="btn sm" id="a-publish">Publier sur le site</button>' : ''}</span></div>
+    <div class="ahead">${r !== 'admin' ? backBtn() : ''}<div class="acrumb"><a href="#admin">Administration</a>${crumbs.map(c => ' / ' + c).join('')}</div></div>
+    <div class="atitle"><div><h1>${esc(title)}</h1>${sub ? `<p class="lead" style="margin:0">${esc(sub)}</p>` : ''}</div><div class="aact">${actions || ''}</div></div>
+    ${body}
+   </div></div></section>`;
+}
+const lk = (h, t) => `<a href="#${h}">${esc(t)}</a>`;
+
+function pageAdmin(r) {
+  if (!ADMIN) return `<section class="band"><div class="wrap" style="text-align:center;max-width:620px"><span class="ic" style="display:inline-grid;width:64px;height:64px;border-radius:16px;background:var(--blue);color:#fff;place-items:center">${ico('shield')}</span><h2 style="margin-top:16px">Espace réservé à l’administration</h2><p class="lead" style="margin:0 auto">Cet espace est accessible uniquement aux personnes habilitées par la direction de Colombe Blanche Services SARL.</p><p style="margin-top:20px">${backBtn()}</p></div></section>`;
+  const all = allImgs(), c = C();
+
+  if (r === 'admin') {
+    const vis = all.filter(i => !i.off).length, hid = all.length - vis, ads = S.ads || [], jobs = S.jobs || [], ns = orgNodes();
+    const filled = ns.filter(n => n.n && !n.organ).length, posts = ns.filter(n => !n.organ).length, withPh = ns.filter(n => safeUrl(n.ph)).length;
+    const checks = [
+      ['Coordonnées de contact renseignées', !!(c.phone1 && c.email && c.office), 'admin-coordonnees'],
+      ['Au moins une publicité active sur l’accueil', ads.some(a => a.active !== false), 'admin-pubs'],
+      ['Responsables de l’organigramme nommés', filled >= Math.ceil(posts / 2), 'admin-organigramme'],
+      ['Photos des responsables ajoutées', withPh >= 3, 'admin-organigramme'],
+      ['Au moins une offre d’emploi publiée', jobs.some(j => j.active !== false), 'admin-emplois'],
+      ['Toutes les modifications publiées', !draftDirty, 'admin']];
+    const pct = Math.round(checks.filter(x => x[1]).length / checks.length * 100);
+    const kpi = [['Images visibles', vis, `${hid} masquée${hid > 1 ? 's' : ''}`, 'img', 'admin-images'], ['Publicités actives', ads.filter(a => a.active !== false).length, `${ads.length} au total`, 'mega', 'admin-pubs'],
+      ['Offres d’emploi', jobs.filter(j => j.active !== false).length, `${jobs.length} au total`, 'users', 'admin-emplois'], ['Postes pourvus', `${filled}/${posts}`, `${withPh} avec photo`, 'org', 'admin-organigramme']];
+    const secCount = Object.entries(SECS).map(([k, t]) => [k, t, all.filter(i => i.sec === k && !i.off).length]); const mx = Math.max(1, ...secCount.map(x => x[2]));
+    const h = new Date().getHours();
+    return aShell(r, [], (h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir') + ', bienvenue', new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), `<a class="btn sm" href="#admin-pub-new">${ico('plus')} Nouvelle publicité</a>`,
+     `<div class="kpis">${kpi.map(([t, v, s, ic, h]) => `<a class="kpi" href="#${h}"><span class="ic">${ico(ic)}</span><b>${esc(v)}</b><span>${esc(t)}</span><small>${esc(s)}</small></a>`).join('')}</div>
+      <div class="agrid2">
+       <div class="panel"><h3>État du site</h3><div class="ring" style="--p:${pct}"><b>${pct} %</b><span>complet</span></div>
+        <ul class="checks">${checks.map(([t, ok, h]) => `<li class="${ok ? 'ok' : ''}"><a href="#${h}"><span class="ic">${ico(ok ? 'check' : 'clock')}</span>${esc(t)}</a></li>`).join('')}</ul></div>
+       <div class="panel"><h3>Publication</h3><dl class="mini"><div><dt>Dernière publication</dt><dd>${esc(when(S.publishedAt))}</dd></div><div><dt>État</dt><dd>${draftDirty ? 'Brouillon en attente' : 'À jour'}</dd></div></dl>
+        <h3 style="margin-top:22px">Contenu par rubrique</h3><div class="bars">${secCount.map(([k, t, n]) => `<a class="bar" href="#admin-images-${k}"><span>${esc(t)}</span><i style="width:${Math.round(n / mx * 100)}%"></i><b>${n}</b></a>`).join('')}</div></div>
+      </div>
+      <div class="agrid2">
+       <div class="panel"><h3>Activité récente</h3>${(S.log || []).length ? `<ul class="log">${S.log.slice(0, 8).map(l => `<li><span>${esc(l.m)}</span><small>${esc(when(l.at))}</small></li>`).join('')}</ul>` : '<p class="note">Aucune modification enregistrée pour l’instant.</p>'}</div>
+       <div class="panel"><h3>Accès rapides au site</h3><div class="qlinks">${[['accueil', 'Accueil'], ['realisations', 'Réalisations'], ['actualites', 'Actualités'], ['carrieres', 'Carrières'], ['entreprise', 'L’entreprise'], ['contact', 'Page devis']].map(([h, t]) => `<a href="#${h}">${ico('eye')}${esc(t)}</a>`).join('')}</div></div>
+      </div>
+      <div class="panel"><h3>Modules</h3><div class="mods">${AMODS.slice(1).map(([h, t, ic]) => `<a href="#${h}"><span class="ic">${ico(ic)}</span><b>${esc(t)}</b><span class="go">Ouvrir →</span></a>`).join('')}</div></div>`);
+  }
+
+  if (r === 'admin-images') return aShell(r, ['Images du site'], 'Images du site', 'Choisissez une rubrique pour gérer ses images.', '',
+    `<div class="seccards">${Object.entries(SECS).map(([k, t]) => { const l = all.filter(i => i.sec === k); const v = l.filter(i => !i.off); return `<a class="seccard" href="#admin-images-${k}"><div class="mosaic">${v.slice(0, 3).map(i => `<img src="${esc(i.src)}" alt="" loading="lazy">`).join('')}</div><b>${esc(t)}</b><span>${v.length} visible${v.length > 1 ? 's' : ''}${l.length - v.length ? ` · ${l.length - v.length} masquée(s)` : ''}</span></a>`; }).join('')}</div>`);
+
+  if (r.startsWith('admin-images-')) {
+    const k = r.slice(13), t = SECS[k]; if (!t) return aShell(r, [lk('admin-images', 'Images du site')], 'Rubrique introuvable', '', '', '');
+    const l = all.filter(i => i.sec === k);
+    return aShell(r, [lk('admin-images', 'Images du site'), esc(t)], t, `${l.filter(i => !i.off).length} image(s) visibles. Touchez une image pour l’ouvrir.`, ASSETS ? `<label class="btn sm">${ico('plus')} Ajouter une image<input type="file" accept="image/*" data-add="${k}" hidden></label>` : '',
+      `<div class="igrid">${l.map(i => `<a class="icard ${i.off ? 'off' : ''}" href="#admin-image-${esc(i.id)}"><div class="ph"><img src="${esc(i.src)}" alt="" loading="lazy"></div><span>${esc(i.cap)}</span>${i.off ? '<em>Masquée</em>' : ''}</a>`).join('')}</div>`);
+  }
+
+  if (r.startsWith('admin-image-')) {
+    const id = r.slice(12), i = all.find(x => x.id === id); if (!i) return aShell(r, [lk('admin-images', 'Images du site')], 'Image introuvable', '', '', '');
+    const sib = all.filter(x => x.sec === i.sec), n = sib.findIndex(x => x.id === id), pv = sib[(n - 1 + sib.length) % sib.length], nx = sib[(n + 1) % sib.length];
+    return aShell(r, [lk('admin-images', 'Images du site'), lk('admin-images-' + i.sec, SECS[i.sec]), 'Image'], i.cap || 'Image', SECS[i.sec] + (i.off ? ' · masquée sur le site' : ' · visible sur le site'),
+      `<a class="btn sm ghost" href="#admin-image-${esc(pv.id)}" data-replace="1">‹ Précédente</a><a class="btn sm ghost" href="#admin-image-${esc(nx.id)}" data-replace="1">Suivante ›</a>`,
+      `<div class="edit2"><div class="ph big ${i.off ? 'offimg' : ''}"><img src="${esc(i.src)}" alt=""></div>
+       <div class="panel"><div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Légende<textarea data-cap="${esc(i.id)}">${esc(i.cap)}</textarea></label>
+        ${i.sec === 'realisations' ? `<label>Catégorie<input data-grp="${esc(i.id)}" value="${esc(i.g || '')}"></label>` : ''}</div>
+        <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${i.off ? `<button class="btn sm" data-show="${esc(i.id)}">Rétablir sur le site</button>` : `<button class="btn sm red" data-hide="${esc(i.id)}">${i.def ? 'Supprimer du site' : 'Masquer'}</button>`}
+        ${ASSETS ? `<label class="btn sm ghost">Remplacer l’image<input type="file" accept="image/*" data-rep="${esc(i.id)}" hidden></label>` : ''}${!i.def ? `<button class="btn sm ghost" data-del="${esc(i.id)}">Effacer définitivement</button>` : ''}</div>
+        <p class="note" style="margin-top:14px">Une image d’origine supprimée reste récupérable avec « Rétablir ».</p></div></div>`);
+  }
+
+  if (r === 'admin-pubs') { const ads = S.ads || [];
+    return aShell(r, ['Publicités'], 'Publicités', 'Elles s’affichent dans « À la une » sur l’accueil et sur la page Actualités.', `<a class="btn sm" href="#admin-pub-new">${ico('plus')} Nouvelle publicité</a>`,
+      ads.length ? `<div class="alist">${ads.map((a, n) => `<div class="aitem"><a class="aimgs" href="#admin-pub-${esc(a.id)}">${safeUrl(a.img) ? `<img src="${esc(a.img)}" alt="">` : `<span class="ic">${ico('mega')}</span>`}</a><a class="atx" href="#admin-pub-${esc(a.id)}"><b>${esc(a.title)}</b><span>${esc(a.text)}</span></a><span class="badge ${a.active !== false ? 'on' : ''}">${a.active !== false ? 'Active' : 'En pause'}</span><div class="aops"><button class="btn sm ghost" data-adt="${n}">${a.active !== false ? 'Pause' : 'Activer'}</button>${n ? `<button class="btn sm ghost" data-adup="${n}" aria-label="Monter">↑</button>` : ''}<a class="btn sm" href="#admin-pub-${esc(a.id)}">Ouvrir</a></div></div>`).join('')}</div>`
+       : `<div class="empty"><span class="ic">${ico('mega')}</span><h3>Aucune publicité</h3><p>Créez votre première annonce pour l’afficher sur l’accueil.</p><a class="btn" href="#admin-pub-new">Créer une publicité</a></div>`); }
+
+  if (r.startsWith('admin-pub-')) { const id = r.slice(10), isNew = id === 'new', a = isNew ? {} : (S.ads || []).find(x => x.id === id);
+    if (!a) return aShell(r, [lk('admin-pubs', 'Publicités')], 'Publicité introuvable', '', '', '');
+    const links = [['#contact', 'Page devis'], ...POLES.map(p => ['#' + p.id, p.name]), ['wa', 'WhatsApp']], cur = a.link && /^https:\/\/wa\.me/.test(a.link) ? 'wa' : a.link;
+    return aShell(r, [lk('admin-pubs', 'Publicités'), isNew ? 'Nouvelle' : esc(a.title)], isNew ? 'Nouvelle publicité' : 'Modifier la publicité', isNew ? 'Remplissez les champs puis enregistrez.' : '', !isNew ? `<button class="btn sm red" data-adx="${esc(a.id)}">Supprimer</button>` : '',
+      `<div class="edit2"><form class="panel form" id="adf" data-id="${esc(isNew ? '' : a.id)}">
+        <label>Étiquette<input id="ad-tag" value="${esc(a.tag || '')}" placeholder="Promotion, Nouveau service, Recrutement…"></label>
+        <label>Titre<input id="ad-title" required value="${esc(a.title || '')}"></label>
+        <label class="full">Texte<textarea id="ad-text" required>${esc(a.text || '')}</textarea></label>
+        <label>Texte du bouton<input id="ad-cta" value="${esc(a.cta || '')}" placeholder="Demander un devis"></label>
+        <label>Lien du bouton<select id="ad-link">${links.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        ${ASSETS ? `<label class="full">Image ${safeUrl(a.img) ? '(remplacer)' : '(facultative)'}<input type="file" accept="image/*" id="ad-img"></label>` : ''}
+        <label class="full chk"><input type="checkbox" id="ad-on" ${a.active !== false ? 'checked' : ''}> Afficher sur le site</label>
+        <div class="full"><button class="btn" type="submit">Enregistrer</button></div></form>
+       <div><p class="note" style="margin:0 0 8px">Aperçu</p>${isNew ? '<div class="panel note">L’aperçu apparaît après l’enregistrement.</div>' : adCard(a)}</div></div>`); }
+
+  if (r === 'admin-emplois') { const js = S.jobs || [];
+    return aShell(r, ['Offres d’emploi'], 'Offres d’emploi', 'Les offres publiées apparaissent sur la page Carrières.', `<a class="btn sm" href="#admin-emploi-new">${ico('plus')} Nouvelle offre</a>`,
+      js.length ? `<div class="alist">${js.map((j, n) => { if (!j.id) j.id = 'j' + n; return `<div class="aitem"><a class="aimgs" href="#admin-emploi-${esc(j.id)}"><span class="ic">${ico('users')}</span></a><a class="atx" href="#admin-emploi-${esc(j.id)}"><b>${esc(j.t)}</b><span>${esc([j.l, j.c].filter(Boolean).join(' · '))}</span></a><span class="badge ${j.active !== false ? 'on' : ''}">${j.active !== false ? 'Publiée' : 'Fermée'}</span><div class="aops"><button class="btn sm ghost" data-jbt="${n}">${j.active !== false ? 'Fermer' : 'Rouvrir'}</button><a class="btn sm" href="#admin-emploi-${esc(j.id)}">Ouvrir</a></div></div>`; }).join('')}</div>`
+       : `<div class="empty"><span class="ic">${ico('users')}</span><h3>Aucune offre</h3><p>Publiez une offre pour recruter de nouveaux collaborateurs.</p><a class="btn" href="#admin-emploi-new">Créer une offre</a></div>`); }
+
+  if (r.startsWith('admin-emploi-')) { const id = r.slice(13), isNew = id === 'new', j = isNew ? {} : (S.jobs || []).find((x, n) => (x.id || 'j' + n) === id);
+    if (!j) return aShell(r, [lk('admin-emplois', 'Offres d’emploi')], 'Offre introuvable', '', '', '');
+    return aShell(r, [lk('admin-emplois', 'Offres d’emploi'), isNew ? 'Nouvelle' : esc(j.t)], isNew ? 'Nouvelle offre d’emploi' : 'Modifier l’offre', '', !isNew ? `<button class="btn sm red" data-jbx="${esc(id)}">Supprimer</button>` : '',
+      `<form class="panel form" id="jbf" data-id="${esc(isNew ? '' : id)}"><label>Intitulé du poste<input id="jb-t" required value="${esc(j.t || '')}"></label><label>Lieu<input id="jb-l" value="${esc(j.l || '')}" placeholder="Kinshasa"></label><label>Type de contrat<input id="jb-c" value="${esc(j.c || '')}" placeholder="CDI, CDD, journalier…"></label><label class="chk" style="align-self:end"><input type="checkbox" id="jb-on" ${j.active !== false ? 'checked' : ''}> Publiée sur le site</label><label class="full">Description<textarea id="jb-d" required>${esc(j.d || '')}</textarea></label><div class="full"><button class="btn" type="submit">Enregistrer</button></div></form>`); }
+
+  if (r === 'admin-organigramme') { const ns = orgNodes();
+    return aShell(r, ['Organigramme'], 'Organigramme', 'Touchez un poste pour ajouter la photo, le nom ou des postes subordonnés.', `<a class="btn sm" href="#admin-poste-new-dg">${ico('plus')} Ajouter un poste</a>`,
+      `<div class="panel orgpanel">${orgTree()}</div><p class="note">${ns.filter(n => !n.organ).length} postes · ${ns.filter(n => n.n && !n.organ).length} pourvus · ${ns.filter(n => safeUrl(n.ph)).length} avec photo. Faites défiler horizontalement sur téléphone.</p>`); }
+
+  if (r.startsWith('admin-poste-new-')) { const par = orgNodes().find(n => n.id === r.slice(16)) || orgNodes().find(n => n.id === 'dg');
+    return aShell(r, [lk('admin-organigramme', 'Organigramme'), 'Nouveau poste'], 'Nouveau poste', par ? 'Rattaché à : ' + par.t : '', '', posteForm({ p: par ? par.id : '' }, true)); }
+  if (r.startsWith('admin-poste-')) { const n = orgNodes().find(x => x.id === r.slice(12)); if (!n) return aShell(r, [lk('admin-organigramme', 'Organigramme')], 'Poste introuvable', '', '', '');
+    const ch = orgNodes().filter(x => x.p === n.id), par = orgNodes().find(x => x.id === n.p);
+    return aShell(r, [lk('admin-organigramme', 'Organigramme'), esc(n.t)], n.t, par ? 'Rattaché à : ' + par.t : 'Sommet de l’organigramme', `<a class="btn sm" href="#admin-poste-new-${esc(n.id)}">${ico('plus')} Ajouter un subordonné</a>${n.p && n.id !== 'pdg' ? `<button class="btn sm red" data-pox="${esc(n.id)}">Supprimer le poste</button>` : ''}`,
+      posteForm(n, false) + (ch.length ? `<div class="panel"><h3>Postes subordonnés</h3><div class="mods">${ch.map(x => `<a href="#admin-poste-${esc(x.id)}"><span class="oph sm">${face(safeUrl(x.ph), x.n)}</span><b>${esc(x.t)}</b><span class="note">${esc(x.n || 'À pourvoir')}</span></a>`).join('')}</div></div>` : '')); }
+
+  if (r === 'admin-acces') return aShell(r, ['Accès et pouvoirs'], 'Accès et pouvoirs', 'Qui décide quoi, selon les statuts d’août 2024, et qui accède à cet espace.', '', `<div class="panel"><h3>Pouvoirs selon les statuts</h3><div class="scroll"><table class="tbl"><thead><tr><th>Organe</th><th>Pouvoirs</th><th>Articles</th></tr></thead><tbody>
     <tr><td><b>Assemblée générale ordinaire</b></td><td>Approuve les comptes (au plus tard le 31 mars), nomme et révoque le gérant, fixe sa rémunération, affecte les résultats. Majorité : plus de la moitié des parts ; en 2e convocation, majorité des votes émis.</td><td>18, 30, 33, 37</td></tr>
     <tr><td><b>Assemblée générale extraordinaire</b></td><td>Modifie les statuts, agrée les nouveaux associés, transfère le siège hors de Kinshasa. Majorité : trois quarts des parts (moitié pour une augmentation de capital par incorporation de réserves).</td><td>4, 31, 34</td></tr>
     <tr><td><b>Gérant statutaire</b></td><td>Représente, gère et administre la société ; agit en justice ; peut transférer le siège dans Kinshasa ; dresse l’inventaire, les comptes annuels et le rapport de gestion ; accomplit les formalités de publicité.</td><td>4, 17, 19, 36, 42</td></tr>
     <tr><td><b>Associés (commissaires)</b></td><td>Avec cinq associés ou moins, chaque associé exerce les pouvoirs de commissaire : contrôle de toutes les opérations, accès aux livres et procès-verbaux.</td><td>24, 25</td></tr>
     <tr><td><b>Conventions</b></td><td>Toute convention entre la société et un gérant ou un associé est soumise à l’assemblée, sauf opérations courantes. Prêts, découverts et cautions aux dirigeants interdits.</td><td>21, 23</td></tr></tbody></table></div></div>
-   <div class="panel"><h3>Accès à l’administration du site</h3><div class="scroll"><table class="tbl"><thead><tr><th>Rôle</th><th>Ce qu’il peut faire</th></tr></thead><tbody>
-    <tr><td><b>Propriétaire</b></td><td>Tout : images, publicités, organigramme, coordonnées, publication, et choix des personnes habilitées.</td></tr>
-    <tr><td><b>Éditeur</b></td><td>Accès complet à l’espace Administration et à la publication.</td></tr>
-    <tr><td><b>Visiteur / client</b></td><td>Consulte le site public. Ne voit pas l’espace Administration.</td></tr></tbody></table></div>
-    <p class="note" style="margin-top:12px">Pour habiliter une personne, le propriétaire l’invite comme éditeur depuis le bouton Partager du site sur claude.ai.</p></div>`;
-  if (atab === 'emplois') return `<div class="panel"><h3>Nouvelle offre d’emploi</h3><form class="form" id="jbf"><label>Intitulé du poste<input id="jb-t" required></label><label>Lieu<input id="jb-l" placeholder="Kinshasa"></label><label>Type de contrat<input id="jb-c" placeholder="CDI, CDD, journalier…"></label><label class="full">Description<textarea id="jb-d" style="min-height:90px" required></textarea></label><div class="full"><button class="btn" type="submit">Ajouter l’offre</button></div></form></div>
-   <div class="panel"><h3>Offres existantes</h3>${(S.jobs || []).length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Poste</th><th>Statut</th><th>Actions</th></tr></thead><tbody>${S.jobs.map((j, n) => `<tr><td><b>${esc(j.t)}</b><br><span class="note">${esc([j.l, j.c].filter(Boolean).join(' · '))}</span></td><td>${j.active !== false ? 'Publiée' : 'Fermée'}</td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm ghost" data-jbt="${n}">${j.active !== false ? 'Fermer' : 'Rouvrir'}</button><button class="btn sm red" data-jbx="${n}">Supprimer</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Aucune offre. Les offres publiées apparaissent sur la page Carrières.</p>'}</div>`;
-  if (atab === 'infos') return `<div class="panel"><h3>Coordonnées affichées sur le site</h3><div class="form">${[['office', 'Adresse des bureaux'], ['siege', 'Siège social statutaire'], ['phone1', 'Téléphone principal'], ['phone2', 'Téléphone secondaire'], ['email', 'E-mail'], ['whatsapp', 'Numéro WhatsApp (chiffres uniquement, avec 243)'], ['gerant', 'Gérant statutaire']].map(([k, t]) => `<label class="${k === 'office' || k === 'siege' ? 'full' : ''}">${t}<input data-co="${k}" value="${esc(c[k])}"></label>`).join('')}</div></div>`;
-  if (atab === 'statuts') return `<div class="panel"><h3>Fiche statutaire (statuts d’août 2024)</h3><dl class="legal">${[['Forme', 'SARL — Acte uniforme OHADA'], ['Capital', '300 USD (équivalent CDF), 30 parts de 10 USD, entièrement libéré'], ['Associé', 'INKAMBA MOYOKA Elie — 15 parts (50 %)'], ['Associé', 'MOKUWA LIBGAKELO Patrick — 15 parts (50 %)'], ['Gérant', 'INKAMBA MOYOKA Elie — 5 ans renouvelables'], ['Siège statutaire', c.siege], ['Durée', '99 ans dès l’immatriculation'], ['Exercice', '1er janvier – 31 décembre'], ['Cession à un tiers', 'Agrément de la majorité des autres associés représentant 3/4 des parts'], ['Cession entre associés', 'Libre'], ['Consultation écrite', '15 jours pour voter ; absence de réponse = abstention'], ['Réserve légale', '10 % du bénéfice jusqu’à 1/5 du capital'], ['Pertes > 1/2 du capital', 'Consultation des associés dans les 4 mois sur la dissolution']].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
-   <p class="note" style="margin-top:14px">Points à faire relire par un juriste : renvois erronés aux articles 22 et 35, article 43 absent, contradiction entre les articles 24 et 27 sur le commissaire aux comptes, date de signature incomplète.</p></div>`;
-  return '';
+   <div class="panel"><h3>Accès à l’administration</h3><div class="scroll"><table class="tbl"><thead><tr><th>Rôle</th><th>Ce qu’il peut faire</th></tr></thead><tbody>
+    <tr><td><b>Propriétaire</b></td><td>Tout : images, publicités, offres, organigramme, coordonnées, publication, et choix des personnes habilitées.</td></tr>
+    <tr><td><b>Éditeur</b></td><td>Accès complet à l’administration et à la publication.</td></tr>
+    <tr><td><b>Visiteur / client</b></td><td>Consulte le site public. Ne voit pas l’administration.</td></tr></tbody></table></div><p class="note" style="margin-top:12px">Pour habiliter une personne, le propriétaire l’invite comme éditeur depuis le bouton Partager sur claude.ai.</p></div>`);
+
+  if (r === 'admin-coordonnees') return aShell(r, ['Coordonnées'], 'Coordonnées', 'Affichées dans l’en-tête, le pied de page, la page L’entreprise et la page Devis.', '',
+    `<div class="panel"><div class="form">${[['office', 'Adresse des bureaux'], ['siege', 'Siège social statutaire'], ['phone1', 'Téléphone principal'], ['phone2', 'Téléphone secondaire'], ['email', 'E-mail professionnel'], ['whatsapp', 'Numéro WhatsApp (chiffres, avec 243)'], ['gerant', 'Gérant statutaire']].map(([k, t]) => `<label class="${k === 'office' || k === 'siege' ? 'full' : ''}">${t}<input data-co="${k}" value="${esc(c[k])}"></label>`).join('')}</div><p class="note" style="margin-top:12px">Chaque champ est enregistré dès que vous le quittez.</p></div>`);
+
+  if (r === 'admin-statuts') return aShell(r, ['Fiche statutaire'], 'Fiche statutaire', 'Résumé des statuts d’août 2024.', '', `<div class="panel"><dl class="legal">${[['Forme', 'SARL — Acte uniforme OHADA'], ['Capital', '300 USD (équivalent CDF), 30 parts de 10 USD, entièrement libéré'], ['Associé', 'INKAMBA MOYOKA Elie — 15 parts (50 %)'], ['Associé', 'MOKUWA LIBGAKELO Patrick — 15 parts (50 %)'], ['Gérant', 'INKAMBA MOYOKA Elie — 5 ans renouvelables'], ['Siège statutaire', c.siege], ['Durée', '99 ans dès l’immatriculation'], ['Exercice', '1er janvier – 31 décembre'], ['Cession à un tiers', 'Agrément de la majorité des autres associés représentant 3/4 des parts'], ['Cession entre associés', 'Libre'], ['Consultation écrite', '15 jours pour voter ; absence de réponse = abstention'], ['Réserve légale', '10 % du bénéfice jusqu’à 1/5 du capital'], ['Pertes > 1/2 du capital', 'Consultation des associés dans les 4 mois sur la dissolution']].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+   <p class="note" style="margin-top:14px">Points à faire relire par un juriste : renvois erronés aux articles 22 et 35, article 43 absent, contradiction entre les articles 24 et 27 sur le commissaire aux comptes, date de signature incomplète.</p></div>`);
+
+  return aShell(r, [], 'Page introuvable', '', '', `<p><a class="btn" href="#admin">Retour au tableau de bord</a></p>`);
+}
+function posteForm(n, isNew) {
+  const ns = orgNodes(), ph = safeUrl(n.ph);
+  const opts = ns.filter(x => x.id !== n.id).map(x => `<option value="${esc(x.id)}" ${x.id === n.p ? 'selected' : ''}>${esc(x.t)}</option>`).join('');
+  return `<div class="edit2"><div class="panel pcard"><span class="oph xl">${face(ph, n.n, n.organ)}</span>
+    ${!isNew && ASSETS ? `<label class="btn sm">${ph ? 'Changer la photo' : 'Ajouter une photo'}<input type="file" accept="image/*" data-poph="${esc(n.id)}" hidden></label>` : ''}${!isNew && ph ? `<button class="btn sm ghost" data-porm="${esc(n.id)}">Retirer la photo</button>` : ''}${isNew ? '<p class="note">La photo s’ajoute après l’enregistrement du poste.</p>' : ''}</div>
+   <form class="panel form" id="pof" data-id="${esc(isNew ? '' : n.id)}">
+    <label class="full">Intitulé du poste<input id="po-t" required value="${esc(n.t || '')}" placeholder="Ex. Caissière, Chef de chantier…"></label>
+    <label class="full">Nom de la personne<input id="po-n" value="${esc(n.n || '')}" placeholder="Laisser vide si le poste est à pourvoir"></label>
+    <label>Téléphone<input id="po-tel" type="tel" value="${esc(n.tel || '')}"></label>
+    ${n.organ ? '' : `<label>Rattaché à<select id="po-p">${opts}</select></label>`}
+    <div class="full"><button class="btn" type="submit">Enregistrer</button></div></form></div>`;
 }
 
 /* ---------- brouillon et publication ---------- */
-function commit(rerender = true) {
+function commit(rerender = true, msg) {
+  if (msg) logIt(msg);
   draftDirty = JSON.stringify(S) !== JSON.stringify(PUB);
   try { draftDirty ? localStorage.setItem(DRAFT_KEY, JSON.stringify({ state: S, at: Date.now() })) : localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-  if (rerender) render(true);
+  if (rerender) render(true); else refreshBar();
 }
 function buildDoc(state) { return SHELL.replace('__STATE__', () => JSON.stringify(state).replace(/</g, '\\u003c')); }
 async function publish() {
   if (!ART) return toast('Publication impossible depuis cet accès.');
   const btn = $('#a-publish'); if (btn) { btn.disabled = true; btn.textContent = 'Publication…'; }
   let saved = null; try { saved = localStorage.getItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY); } catch (e) {}
-  try { await ART.publish(buildDoc(S)); toast('Publié. La page se recharge…'); }
+  const out = JSON.parse(JSON.stringify(S)); out.publishedAt = Date.now(); out.log = [{ at: out.publishedAt, m: 'Site publié' }, ...(out.log || [])].slice(0, 30);
+  try { await ART.publish(buildDoc(out)); toast('Publié. La page se recharge…'); }
   catch (e) {
     try { if (saved) localStorage.setItem(DRAFT_KEY, saved); } catch (x) {}
     const code = e && (e.code || e.name || e.message);
@@ -567,45 +736,48 @@ async function upload(file) {
 }
 let ttimer; function toast(t) { const el = $('#toast'); if (!el) return; el.textContent = t; el.classList.add('show'); clearTimeout(ttimer); ttimer = setTimeout(() => el.classList.remove('show'), 3200); }
 function ask(text, ok) { const d = $('#dlg'); $('#dlg-t').textContent = text; d.classList.add('open'); $('#dlg-ok').onclick = () => { d.classList.remove('open'); ok(); }; $('#dlg-no').onclick = () => d.classList.remove('open'); }
+function refreshBar() { const old = $('.pubbar'); if (!old) return; const tmp = document.createElement('div'); tmp.innerHTML = pageAdmin(route()); const nb = tmp.querySelector('.pubbar'); if (nb) old.replaceWith(nb); }
 
-/* ---------- routeur et rendu ---------- */
+/* ---------- routeur, historique sans boucle ---------- */
 const ROUTES = ['accueil', ...POLES.map(p => p.id), ...POLES.map(p => 'metier-' + p.id), ...POLES.map(p => 'devis-' + p.id), 'entreprise', 'realisations', 'partenaires', 'actualites', 'carrieres', 'faq', 'contact', 'admin'];
-function route() { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'accueil'; }
-let lastRoute = '';
+function route() { const h = location.hash.slice(1); return ROUTES.includes(h) || /^admin-[A-Za-z0-9-]+$/.test(h) ? h : 'accueil'; }
+const parentOf = r => r.startsWith('admin-image-') ? 'admin-images-' + ((allImgs().find(i => i.id === r.slice(12)) || {}).sec || '') : r.startsWith('admin-images-') ? 'admin-images'
+  : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
+let lastRoute = '', pendingSec = '', replaceNav = false;
+const nav = h => { replaceNav = true; location.hash = h; };
 const histStack = [];
 function render(keepScroll) {
   const r = route(), p = POLES.find(x => x.id === r);
   const mp = r.startsWith('metier-') && POLES.find(x => 'metier-' + x.id === r), dp = r.startsWith('devis-') && POLES.find(x => 'devis-' + x.id === r);
+  const isAdm = r === 'admin' || r.startsWith('admin-');
   const body = r === 'accueil' ? pageHome() : p ? pagePole(p) : mp ? pageMetier(mp) : dp ? pageContact(dp.id) : r === 'contact' ? pageContact('')
     : r === 'entreprise' ? pageEntreprise() : r === 'realisations' ? pageRealisations() : r === 'partenaires' ? pagePartenaires() : r === 'actualites' ? pageActualites()
-    : r === 'carrieres' ? pageCarrieres() : r === 'faq' ? pageFaq() : pageAdmin();
-  const y = scrollY, leaveY = scrollY;
-  $('#app').innerHTML = header(r) + `<main>${body}</main>` + footer() +
+    : r === 'carrieres' ? pageCarrieres() : r === 'faq' ? pageFaq() : pageAdmin(r);
+  const y = scrollY;
+  $('#app').innerHTML = header(isAdm ? 'admin' : r) + `<main>${body}</main>` + (isAdm && ADMIN ? '' : footer()) +
     `<div class="lb" id="lb" role="dialog" aria-label="Photo"><button class="x" aria-label="Fermer">✕</button><button class="pv" aria-label="Précédente">‹</button><div><img id="lb-i" alt=""><p id="lb-c"></p></div><button class="nx" aria-label="Suivante">›</button></div>
      <div class="toast" id="toast" role="status"></div><div class="dlg" id="dlg"><div class="in"><p id="dlg-t"></p><div class="row"><button class="btn ghost sm" id="dlg-no">Annuler</button><button class="btn red sm" id="dlg-ok">Confirmer</button></div></div></div>`;
   if (r === 'realisations') renderGallery();
   if (r === 'contact' || dp) fillOpts();
   let target = null;
   if (r !== lastRoute) {
-    const top = histStack[histStack.length - 1];
-    if (backing || (top && top.r === r)) { const ent = top && top.r === r ? histStack.pop() : null; target = ent ? ent.y : 0; }
-    else if (lastRoute) histStack.push({ r: lastRoute, y: leaveY });
-    backing = false;
+    const at = histStack.findIndex(h => h.r === r);
+    if (at >= 0) { target = histStack[at].y; histStack.length = at; }      // retour (bouton, navigateur ou lien) : on coupe la pile, jamais de boucle
+    else if (lastRoute && !replaceNav) histStack.push({ r: lastRoute, y });
+    replaceNav = false;
+    if (histStack.length > 40) histStack.splice(0, histStack.length - 40);
   }
   if (keepScroll && r === lastRoute) scrollTo(0, y);
   else if (target !== null) { scrollTo(0, target); requestAnimationFrame(() => scrollTo(0, target)); setTimeout(() => scrollTo(0, target), 350); setTimeout(() => scrollTo(0, target), 900); }
   else if (pendingSec) { const el = document.getElementById(pendingSec); pendingSec = ''; if (el) el.scrollIntoView(); else scrollTo(0, 0); }
   else if (r !== lastRoute) scrollTo(0, 0);
   lastRoute = r;
-  document.title = (p ? p.name + ' — ' : mp ? mp.name + ' — ' : r === 'accueil' ? '' : (r.charAt(0).toUpperCase() + r.slice(1).replace(/-/g, ' ')) + ' — ') + 'Colombe Blanche Services SARL';
+  document.title = (p ? p.name + ' — ' : mp ? mp.name + ' — ' : isAdm ? 'Administration — ' : r === 'accueil' ? '' : (r.charAt(0).toUpperCase() + r.slice(1).replace(/-/g, ' ')) + ' — ') + 'Colombe Blanche Services SARL';
 }
-let pendingSec = '';
 function goBack() {
   const top = histStack[histStack.length - 1];
-  if (top && top.r !== route()) { location.hash = top.r; return; }
-  histStack.length = 0; location.hash = 'accueil';
+  location.hash = top && top.r !== route() ? top.r : parentOf(route());
 }
-let backing = false;
 let lbList = [], lbIdx = 0;
 function openLb(id) { lbList = $$('figure[data-lb]').map(f => f.dataset.lb); lbIdx = Math.max(0, lbList.indexOf(id)); showLb(); $('#lb').classList.add('open'); }
 function showLb() { const i = img1(lbList[lbIdx]); if (!i) return; $('#lb-i').src = i.src; $('#lb-i').alt = i.cap; $('#lb-c').textContent = i.cap; }
@@ -616,6 +788,7 @@ document.addEventListener('click', async e => {
   const d = t.dataset;
   if (t.id === 'burger') { const o = $('#nav').classList.toggle('open'); t.setAttribute('aria-expanded', o); return; }
   if (d.back) { e.preventDefault(); return goBack(); }
+  if (d.replace) { e.preventDefault(); return nav(t.getAttribute('href').slice(1)); }
   if (d.to) { e.preventDefault(); $('#nav')?.classList.remove('open'); const [rt, sec] = d.to.split(':'); if (route() === rt) { document.getElementById(sec)?.scrollIntoView({ behavior: 'smooth' }); } else { pendingSec = sec; location.hash = rt; } return; }
   if (d.option !== undefined) pre = { option: d.option };
   if (d.general) pre = { option: '' };
@@ -629,44 +802,54 @@ document.addEventListener('click', async e => {
   if (t.matches('.lb .nx')) { lbIdx = (lbIdx + 1) % lbList.length; return showLb(); }
   if (t.id === 'q-copy') { try { await navigator.clipboard.writeText(quoteText()); toast('Message copié.'); } catch (x) { toast('Copie refusée par le navigateur.'); } return; }
   if (!ADMIN) return;
-  if (d.at) { atab = d.at; render(true); return; }
   if (t.id === 'a-publish') return publish();
   if (t.id === 'a-discard') return ask('Annuler toutes les modifications non publiées ?', () => { S = norm(JSON.parse(JSON.stringify(PUB))); commit(); });
-  if (d.hide) return ask('Retirer cette image du site ? Vous pourrez la rétablir plus tard.', () => { S.hidden[d.hide] = true; commit(); });
-  if (d.show) { delete S.hidden[d.show]; return commit(); }
-  if (d.del) return ask('Effacer définitivement cette image ajoutée ?', () => { S.added = S.added.filter(a => a.id !== d.del); delete S.hidden[d.del]; delete S.captions[d.del]; delete S.replaced[d.del]; commit(); });
-  if (d.adt) { const a = S.ads[+d.adt]; a.active = a.active === false; return commit(); }
-  if (d.adup) { const n = +d.adup; [S.ads[n - 1], S.ads[n]] = [S.ads[n], S.ads[n - 1]]; return commit(); }
-  if (d.adx) return ask('Supprimer cette publicité ?', () => { S.ads.splice(+d.adx, 1); commit(); });
-  if (d.tmx) { S.org.team.splice(+d.tmx, 1); return commit(); }
-  if (d.jbt) { const j = S.jobs[+d.jbt]; j.active = j.active === false; return commit(); }
-  if (d.jbx) return ask('Supprimer cette offre d’emploi ?', () => { S.jobs.splice(+d.jbx, 1); commit(); });
+  if (d.hide) return ask('Retirer cette image du site ? Vous pourrez la rétablir plus tard.', () => { S.hidden[d.hide] = true; commit(true, 'Image retirée du site'); });
+  if (d.show) { delete S.hidden[d.show]; return commit(true, 'Image rétablie sur le site'); }
+  if (d.del) return ask('Effacer définitivement cette image ajoutée ?', () => { const sec = (S.added.find(a => a.id === d.del) || {}).sec; S.added = S.added.filter(a => a.id !== d.del); delete S.hidden[d.del]; delete S.captions[d.del]; delete S.replaced[d.del]; commit(false, 'Image effacée'); nav('admin-images-' + (sec || '')); });
+  if (d.adt) { const a = S.ads[+d.adt]; a.active = a.active === false; return commit(true, (a.active ? 'Publicité activée : ' : 'Publicité en pause : ') + a.title); }
+  if (d.adup) { const n = +d.adup; [S.ads[n - 1], S.ads[n]] = [S.ads[n], S.ads[n - 1]]; return commit(true, 'Ordre des publicités modifié'); }
+  if (d.adx) return ask('Supprimer cette publicité ?', () => { const a = S.ads.find(x => x.id === d.adx); S.ads = S.ads.filter(x => x.id !== d.adx); commit(false, 'Publicité supprimée : ' + (a ? a.title : '')); nav('admin-pubs'); });
+  if (d.jbt) { const j = S.jobs[+d.jbt]; j.active = j.active === false; return commit(true, (j.active ? 'Offre rouverte : ' : 'Offre fermée : ') + j.t); }
+  if (d.jbx) return ask('Supprimer cette offre d’emploi ?', () => { S.jobs = S.jobs.filter((x, n) => (x.id || 'j' + n) !== d.jbx); commit(false, 'Offre d’emploi supprimée'); nav('admin-emplois'); });
+  if (d.pox) return ask('Supprimer ce poste ? Ses subordonnés seront rattachés au poste supérieur.', () => { const ns = ensureNodes(), n = ns.find(x => x.id === d.pox); if (!n) return; ns.forEach(x => { if (x.p === n.id) x.p = n.p; }); S.org.nodes = ns.filter(x => x.id !== n.id); commit(false, 'Poste supprimé : ' + n.t); nav('admin-organigramme'); });
+  if (d.porm) { const n = ensureNodes().find(x => x.id === d.porm); if (n) { delete n.ph; commit(true, 'Photo retirée : ' + n.t); } return; }
 });
 document.addEventListener('keydown', e => { const lb = $('#lb'); if (!lb || !lb.classList.contains('open')) return; if (e.key === 'Escape') lb.classList.remove('open'); if (e.key === 'ArrowLeft') $('.lb .pv').click(); if (e.key === 'ArrowRight') $('.lb .nx').click(); });
 document.addEventListener('change', async e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'q-pole') { pre.option = ''; return fillOpts(); }
   if (!ADMIN) return;
-  if (d.cap !== undefined) { S.captions[d.cap] = t.value.trim(); return commit(false), refreshBar(); }
-  if (d.grp !== undefined) { const a = S.added.find(x => x.id === d.grp); if (a) a.g = t.value.trim(); else { const i = IMGS.find(x => x.id === d.grp); if (i) i.g = t.value.trim(); S.captions['g:' + d.grp] = t.value.trim(); } return commit(false), refreshBar(); }
-  if (d.co) { S.company[d.co] = t.value.trim(); return commit(false), refreshBar(); }
-  if (d.org) { const [a, b] = d.org.split('.'); if (b) { S.org.div = S.org.div || {}; S.org.div[b] = t.value.trim(); } else S.org[a] = t.value.trim(); return commit(); }
-  if (d.add) { const u = await upload(t.files[0]); if (u) { S.added.push({ id: 'a' + Date.now().toString(36), sec: d.add, g: d.add === 'realisations' ? 'Nouveautés' : '', src: u, cap: 'Nouvelle image' }); commit(); } return; }
-  if (d.rep) { const u = await upload(t.files[0]); if (u) { const a = S.added.find(x => x.id === d.rep); if (a) a.src = u; else S.replaced[d.rep] = u; delete S.hidden[d.rep]; commit(); } return; }
+  if (d.cap !== undefined) { S.captions[d.cap] = t.value.trim(); return commit(false, 'Légende modifiée'); }
+  if (d.grp !== undefined) { const a = S.added.find(x => x.id === d.grp); if (a) a.g = t.value.trim(); else { const i = IMGS.find(x => x.id === d.grp); if (i) i.g = t.value.trim(); S.captions['g:' + d.grp] = t.value.trim(); } return commit(false, 'Catégorie modifiée'); }
+  if (d.co) { S.company[d.co] = t.value.trim(); return commit(false, 'Coordonnées modifiées'); }
+  if (d.add) { const u = await upload(t.files[0]); if (u) { const id = uid('a'); S.added.push({ id, sec: d.add, g: d.add === 'realisations' ? 'Nouveautés' : '', src: u, cap: 'Nouvelle image' }); commit(false, 'Image ajoutée : ' + SECS[d.add]); nav('admin-image-' + id); } return; }
+  if (d.rep) { const u = await upload(t.files[0]); if (u) { const a = S.added.find(x => x.id === d.rep); if (a) a.src = u; else S.replaced[d.rep] = u; delete S.hidden[d.rep]; commit(true, 'Image remplacée'); } return; }
+  if (d.poph) { const u = await upload(t.files[0]); if (u) { const n = ensureNodes().find(x => x.id === d.poph); if (n) { n.ph = u; commit(true, 'Photo ajoutée : ' + n.t); } } return; }
 });
-function refreshBar() { const old = $('.pubbar'); if (!old) return; const tmp = document.createElement('div'); tmp.innerHTML = pageAdmin(); const nb = tmp.querySelector('.pubbar'); if (nb) old.replaceWith(nb); }
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'qf') { const txt = quoteText(), c = C(); const wa = waLink(txt);
     const out = $('#q-out'); out.innerHTML = `<a class="btn red" href="${esc(wa)}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a><br><span style="display:block;margin-top:10px">Ou envoyez-le par e-mail à ${esc(c.email)} avec le bouton « Copier le message ».</span>`; return; }
-  if (f.id === 'cf') { const v = id => ($('#' + id)?.value || '').trim(), c = C(); const txt = `Bonjour Colombe Blanche Services,\nCandidature : ${v('c-poste') || 'candidature spontanée'}\nNom : ${v('c-nom')}\nTéléphone : ${v('c-tel')}\n\n${v('c-msg')}`;
-    $('#c-out').innerHTML = `<a class="btn red" href="${esc('https://wa.me/' + String(c.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(txt))}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a>`; return; }
+  if (f.id === 'cf') { const v = id => ($('#' + id)?.value || '').trim(); const txt = `Bonjour Colombe Blanche Services,\nCandidature : ${v('c-poste') || 'candidature spontanée'}\nNom : ${v('c-nom')}\nTéléphone : ${v('c-tel')}\n\n${v('c-msg')}`;
+    $('#c-out').innerHTML = `<a class="btn red" href="${esc(waLink(txt))}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a>`; return; }
   if (!ADMIN) return;
-  if (f.id === 'jbf') { const v = id => ($('#' + id)?.value || '').trim(); S.jobs.unshift({ t: v('jb-t'), l: v('jb-l'), c: v('jb-c'), d: v('jb-d'), active: true }); commit(); toast('Offre ajoutée au brouillon. Pensez à publier.'); return; }
-  if (f.id === 'adf') { const v = id => ($('#' + id)?.value || '').trim(); let img = ''; const fi = $('#ad-img'); if (fi && fi.files[0]) img = (await upload(fi.files[0])) || '';
-    const lk = v('ad-link'), c = C(); const link = lk === 'wa' ? `https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}` : lk;
-    S.ads.unshift({ id: 'ad' + Date.now().toString(36), tag: v('ad-tag'), title: v('ad-title'), text: v('ad-text'), cta: v('ad-cta'), link, img, active: true }); commit(); toast('Publicité ajoutée au brouillon. Pensez à publier.'); return; }
-  if (f.id === 'tmf') { const v = id => ($('#' + id)?.value || '').trim(); S.org.team.push({ n: v('tm-n'), f: v('tm-f'), d: v('tm-d'), t: v('tm-t') }); commit(); }
+  const v = id => ($('#' + id)?.value || '').trim(), on = id => !!$('#' + id)?.checked;
+  if (f.id === 'adf') { const fi = $('#ad-img'); let img = ''; if (fi && fi.files[0]) img = (await upload(fi.files[0])) || '';
+    const l = v('ad-link'), link = l === 'wa' ? waLink() : l, id = f.dataset.id;
+    if (id) { const a = S.ads.find(x => x.id === id); Object.assign(a, { tag: v('ad-tag'), title: v('ad-title'), text: v('ad-text'), cta: v('ad-cta'), link, active: on('ad-on') }); if (img) a.img = img; commit(true, 'Publicité modifiée : ' + a.title); toast('Enregistré. Pensez à publier.'); }
+    else { const nid = uid('ad'); S.ads.unshift({ id: nid, tag: v('ad-tag'), title: v('ad-title'), text: v('ad-text'), cta: v('ad-cta'), link, img, active: on('ad-on') }); commit(false, 'Publicité créée : ' + v('ad-title')); toast('Publicité créée. Pensez à publier.'); nav('admin-pubs'); }
+    return; }
+  if (f.id === 'jbf') { const id = f.dataset.id, data = { t: v('jb-t'), l: v('jb-l'), c: v('jb-c'), d: v('jb-d'), active: on('jb-on') };
+    if (id) { const j = S.jobs.find((x, n) => (x.id || 'j' + n) === id); Object.assign(j, data, { id }); commit(true, 'Offre modifiée : ' + data.t); toast('Enregistré. Pensez à publier.'); }
+    else { S.jobs.unshift({ id: uid('j'), ...data }); commit(false, 'Offre créée : ' + data.t); toast('Offre créée. Pensez à publier.'); nav('admin-emplois'); }
+    return; }
+  if (f.id === 'pof') { const ns = ensureNodes(), id = f.dataset.id;
+    if (id) { const n = ns.find(x => x.id === id); const np = $('#po-p') ? v('po-p') : n.p; let a = np, bad = false; while (a) { if (a === n.id) { bad = true; break; } a = (ns.find(x => x.id === a) || {}).p; }
+      Object.assign(n, { t: v('po-t'), n: v('po-n'), tel: v('po-tel') }); if (!bad) n.p = np; else toast('Un poste ne peut pas dépendre de son propre subordonné.');
+      if (n.id === 'pdg' && n.n) S.company.gerant = n.n; commit(true, 'Poste modifié : ' + n.t); toast('Enregistré.'); }
+    else { const nid = uid('po'); ns.push({ id: nid, p: v('po-p') || 'dg', t: v('po-t'), n: v('po-n'), tel: v('po-tel') }); commit(false, 'Poste créé : ' + v('po-t')); nav('admin-poste-' + nid); }
+    return; }
 });
 
 /* catégories personnalisées des images d'origine */
