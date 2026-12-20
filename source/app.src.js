@@ -562,7 +562,7 @@ function quoteCheck() {
 
 /* ---------- ADMINISTRATION ---------- */
 const AMODS = [
-  ['admin', 'Tableau de bord', 'chart'], ['admin-images', 'Images du site', 'img'], ['admin-pubs', 'Publicités', 'mega'],
+  ['admin', 'Tableau de bord', 'chart'], ['admin-ca', 'Chiffre d’affaires', 'money'], ['admin-images', 'Images du site', 'img'], ['admin-pubs', 'Publicités', 'mega'],
   ['admin-emplois', 'Offres d’emploi', 'users'], ['admin-avis', 'Avis partenaires', 'star'], ['admin-organigramme', 'Organigramme', 'org'], ['admin-acces', 'Accès et pouvoirs', 'shield'],
   ['admin-coordonnees', 'Coordonnées', 'phone'], ['admin-statuts', 'Fiche statutaire', 'doc']
 ];
@@ -573,7 +573,7 @@ Object.assign(P, {
   org: '<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 7v4M5 16v-3h14v3"/>',
   doc: '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
-  check: '<path d="M5 12l5 5L20 7"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9v.01M18 15v.01"/>', check: '<path d="M5 12l5 5L20 7"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>', plus: '<path d="M12 5v14M5 12h14"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 });
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const when = t => { if (!t) return '—'; const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
@@ -634,6 +634,23 @@ function aShell(r, crumbs, title, sub, actions, body) {
 }
 const lk = (h, t) => `<a href="#${h}">${esc(t)}</a>`;
 
+/* chiffre d'affaires (table protégée, jamais dans le contenu public) */
+let REV = null, caYear = new Date().getFullYear();
+const money = (n, d = 'USD') => { try { return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: d, maximumFractionDigits: d === 'CDF' ? 0 : 2 }).format(+n || 0); } catch (e) { return (+n || 0) + ' ' + d; } };
+const todayISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+async function loadRev() { if (!SB || !ADMIN) return; const { data, error } = await SB.from('revenus').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }); REV = error ? [] : data; if (error) toast('Chiffre d’affaires : ' + error.message); }
+function caStats(year) {
+  const rows = (REV || []).filter(x => +String(x.date).slice(0, 4) === year), tot = {}, byMonth = Array.from({ length: 12 }, () => 0), byPole = {};
+  const m = new Date().getMonth(), y = new Date().getFullYear(); let month = 0;
+  rows.forEach(x => { const d = x.devise || 'USD'; tot[d] = (tot[d] || 0) + +x.montant; if (d === 'USD') { byMonth[+String(x.date).slice(5, 7) - 1] += +x.montant; byPole[x.pole || 'Autre'] = (byPole[x.pole || 'Autre'] || 0) + +x.montant; if (year === y && +String(x.date).slice(5, 7) - 1 === m) month += +x.montant; } });
+  return { rows, tot, byMonth, byPole, month };
+}
+function caCharts(st) {
+  const mx = Math.max(1, ...st.byMonth), pmx = Math.max(1, ...Object.values(st.byPole));
+  return `<div class="agrid2"><div class="panel"><h3>Par mois (USD)</h3><div class="mbars">${st.byMonth.map((v, i) => `<div title="${esc(MOIS[i] + ' : ' + money(v))}"><i style="height:${Math.round(v / mx * 100)}%"></i><span>${MOIS[i]}</span></div>`).join('')}</div></div>
+   <div class="panel"><h3>Par pôle (USD)</h3>${Object.keys(st.byPole).length ? `<div class="bars">${Object.entries(st.byPole).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${Math.round(v / pmx * 100)}%"></i><b style="white-space:nowrap">${esc(money(v))}</b></div>`).join('')}</div>` : '<p class="note">Aucune recette en USD pour cette année.</p>'}</div></div>`;
+}
 function pageAdmin(r) {
   if (!ADMIN && SB) return `<section class="band"><div class="wrap" style="max-width:520px"><div class="panel login"><span class="ic" style="display:inline-grid;width:56px;height:56px;border-radius:14px;background:var(--blue);color:#fff;place-items:center">${ico('shield')}</span><h2 style="margin-top:14px">Espace administration</h2>
     ${login.sent ? `<p class="lead">Un e-mail de connexion a été envoyé à <b>${esc(login.email)}</b>.</p><p>Ouvrez cet e-mail <b>sur cet appareil et dans ce navigateur</b>, puis touchez le lien : vous arriverez directement dans l’administration. Pensez à regarder dans les courriers indésirables.</p><p style="margin-top:12px"><button class="btn ghost sm" id="lg-reset">Changer d’adresse</button></p>`
@@ -660,6 +677,10 @@ function pageAdmin(r) {
     const secCount = Object.entries(SECS).map(([k, t]) => [k, t, all.filter(i => i.sec === k && !i.off).length]); const mx = Math.max(1, ...secCount.map(x => x[2]));
     const h = new Date().getHours();
     return aShell(r, [], (h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir') + ', bienvenue', new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), `<a class="btn sm" href="#admin-pub-new">${ico('plus')} Nouvelle publicité</a>`,
+     (SB ? (REV === null ? `<div class="panel note">Chargement du chiffre d’affaires…</div>` : (() => { const st = caStats(new Date().getFullYear());
+        return `<div class="panel cabox"><div class="rowhead"><h3 style="margin:0">Chiffre d’affaires ${new Date().getFullYear()}</h3><a class="btn sm ghost" href="#admin-ca">Voir le détail</a></div>
+         <div class="cakpi"><div><span>Ce mois-ci</span><b>${esc(money(st.month))}</b></div><div><span>Depuis le 1er janvier</span><b>${esc(money(st.tot.USD || 0))}</b>${st.tot.CDF ? `<small>+ ${esc(money(st.tot.CDF, 'CDF'))}</small>` : ''}</div><div><span>Opérations enregistrées</span><b>${st.rows.length}</b></div></div>
+         ${st.rows.length ? `<div class="mbars sm">${st.byMonth.map((v, i) => { const mx = Math.max(1, ...st.byMonth); return `<div title="${esc(MOIS[i] + ' : ' + money(v))}"><i style="height:${Math.round(v / mx * 100)}%"></i><span>${MOIS[i]}</span></div>`; }).join('')}</div>` : `<p class="note">Aucune recette enregistrée. <a href="#admin-ca-new">Ajouter la première</a>.</p>`}</div>`; })()) : '') +
      `<div class="kpis">${kpi.map(([t, v, s, ic, h]) => `<a class="kpi" href="#${h}"><span class="ic">${ico(ic)}</span><b>${esc(v)}</b><span>${esc(t)}</span><small>${esc(s)}</small></a>`).join('')}</div>
       <div class="agrid2">
        <div class="panel"><h3>État du site</h3><div class="ring" style="--p:${pct}"><b>${pct} %</b><span>complet</span></div>
@@ -674,6 +695,25 @@ function pageAdmin(r) {
       <div class="panel"><h3>Modules</h3><div class="mods">${AMODS.slice(1).map(([h, t, ic]) => `<a href="#${h}"><span class="ic">${ico(ic)}</span><b>${esc(t)}</b><span class="go">Ouvrir →</span></a>`).join('')}</div></div>`);
   }
 
+  if (r === 'admin-ca' || r.startsWith('admin-ca-')) {
+    if (!SB) return aShell(r, ['Chiffre d’affaires'], 'Chiffre d’affaires', '', '', `<div class="panel"><p class="lead" style="margin:0">Le chiffre d’affaires est enregistré dans une base protégée. Consultez-le sur colombeblancheservices.tech, connecté avec une adresse administrateur.</p></div>`);
+    if (REV === null) return aShell(r, ['Chiffre d’affaires'], 'Chiffre d’affaires', '', '', `<div class="panel note">Chargement…</div>`);
+    if (r === 'admin-ca') { const years = [...new Set([new Date().getFullYear(), ...REV.map(x => +String(x.date).slice(0, 4))])].sort((a, b) => b - a), st = caStats(caYear);
+      return aShell(r, ['Chiffre d’affaires'], 'Chiffre d’affaires', 'Visible uniquement par les administrateurs connectés. Jamais affiché aux visiteurs.', `${st.rows.length ? '<button class="btn sm ghost" id="ca-csv">Exporter (CSV)</button>' : ''}<a class="btn sm" href="#admin-ca-new">${ico('plus')} Nouvelle recette</a>`,
+       `<div class="seg" style="margin-bottom:14px">${years.map(y => `<button class="chip ${y === caYear ? 'on' : ''}" data-cay="${y}">${y}</button>`).join('')}</div>
+        <div class="kpis">${[['Total ' + caYear + ' (USD)', money(st.tot.USD || 0)], ['Total ' + caYear + ' (CDF)', money(st.tot.CDF || 0, 'CDF')], ['Opérations', st.rows.length], ['Moyenne par opération (USD)', money(st.rows.filter(x => x.devise !== 'CDF').length ? (st.tot.USD || 0) / st.rows.filter(x => x.devise !== 'CDF').length : 0)]].map(([t, v]) => `<div class="kpi"><span class="ic">${ico('money')}</span><b style="font-size:24px">${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+        ${caCharts(st)}
+        <div class="panel"><h3>Recettes ${caYear}</h3>${st.rows.length ? `<div class="scroll"><table class="tbl stack"><thead><tr><th>Date</th><th>Pôle</th><th>Client</th><th>Libellé</th><th style="text-align:right">Montant</th><th></th></tr></thead><tbody>${st.rows.map(x => `<tr><td>${esc(new Date(x.date + 'T12:00').toLocaleDateString('fr-FR'))}</td><td>${esc(x.pole || '')}</td><td>${esc(x.client || '')}</td><td>${esc(x.libelle || '')}</td><td style="text-align:right;font-weight:700;white-space:nowrap">${esc(money(x.montant, x.devise))}</td><td><a class="btn sm ghost" href="#admin-ca-${esc(x.id)}">Ouvrir</a></td></tr>`).join('')}</tbody></table></div>` : `<div class="empty"><span class="ic">${ico('money')}</span><h3>Aucune recette en ${caYear}</h3><p>Enregistrez chaque paiement reçu pour suivre le chiffre d’affaires.</p><a class="btn" href="#admin-ca-new">Ajouter une recette</a></div>`}</div>`); }
+    const id = r.slice(9), isNew = id === 'new', x = isNew ? { date: todayISO(), devise: 'USD' } : REV.find(y => y.id === id);
+    if (!x) return aShell(r, [lk('admin-ca', 'Chiffre d’affaires')], 'Recette introuvable', '', '', '');
+    return aShell(r, [lk('admin-ca', 'Chiffre d’affaires'), isNew ? 'Nouvelle recette' : 'Recette'], isNew ? 'Nouvelle recette' : 'Modifier la recette', 'Enregistrée immédiatement dans la base protégée.', !isNew ? `<button class="btn sm red" data-cax="${esc(x.id)}">Supprimer</button>` : '',
+      `<form class="panel form" id="caf" data-id="${esc(isNew ? '' : x.id)}"><label>Date *<input type="date" id="ca-date" required value="${esc(x.date)}"></label>
+        <label>Pôle<select id="ca-pole">${[...POLES.map(p => p.name), 'Autre'].map(n => `<option ${n === x.pole ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>Client<input id="ca-client" value="${esc(x.client || '')}"></label><label>Libellé<input id="ca-lib" value="${esc(x.libelle || '')}" placeholder="Ex. Acompte construction villa"></label>
+        <label>Montant *<input id="ca-mt" type="number" inputmode="decimal" min="0" step="0.01" required value="${esc(x.montant ?? '')}"></label>
+        <label>Devise<select id="ca-dev">${['USD', 'CDF'].map(d => `<option ${d === x.devise ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+        <div class="full"><button class="btn" type="submit">Enregistrer</button></div></form>`);
+  }
   if (r === 'admin-images') return aShell(r, ['Images du site'], 'Images du site', 'Choisissez une rubrique pour gérer ses images.', '',
     `<div class="seccards">${Object.entries(SECS).map(([k, t]) => { const l = all.filter(i => i.sec === k); const v = l.filter(i => !i.off); return `<a class="seccard" href="#admin-images-${k}"><div class="mosaic">${v.slice(0, 3).map(i => `<img src="${esc(i.src)}" alt="" loading="lazy">`).join('')}</div><b>${esc(t)}</b><span>${v.length} visible${v.length > 1 ? 's' : ''}${l.length - v.length ? ` · ${l.length - v.length} masquée(s)` : ''}</span></a>`; }).join('')}</div>`);
 
@@ -839,7 +879,7 @@ function refreshBar() { const old = $('.pubbar'); if (!old) return; const tmp = 
 const ROUTES = ['accueil', ...POLES.map(p => p.id), ...POLES.map(p => 'metier-' + p.id), ...POLES.map(p => 'contact-' + p.id), 'entreprise', 'realisations', 'partenaires', 'actualites', 'carrieres', 'faq', 'contact', 'admin'];
 function route() { const h = location.hash.slice(1); return ROUTES.includes(h) || /^admin-[A-Za-z0-9-]+$/.test(h) ? h : 'accueil'; }
 const parentOf = r => r.startsWith('admin-image-') ? 'admin-images-' + ((allImgs().find(i => i.id === r.slice(12)) || {}).sec || '') : r.startsWith('admin-images-') ? 'admin-images'
-  : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-avis-') ? 'admin-avis' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
+  : r.startsWith('admin-pub-') ? 'admin-pubs' : r.startsWith('admin-ca-') ? 'admin-ca' : r.startsWith('admin-avis-') ? 'admin-avis' : r.startsWith('admin-emploi-') ? 'admin-emplois' : r.startsWith('admin-poste-') ? 'admin-organigramme' : r.startsWith('admin-') ? 'admin' : r === 'admin' ? 'accueil' : 'accueil';
 let lastRoute = '', pendingSec = '', replaceNav = false;
 const nav = h => { replaceNav = true; location.hash = h; };
 const histStack = [];
@@ -901,7 +941,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'q-copy') { try { await navigator.clipboard.writeText(quoteText()); toast('Message copié.'); } catch (x) { toast('Copie refusée par le navigateur.'); } return; }
   if (t.id === 'lg-reset') { login = { email: login.email, sent: false, busy: false, msg: '' }; return render(true); }
   if (!ADMIN) return;
-  if (t.id === 'a-logout') { await SB.auth.signOut(); ADMIN = false; ART = ASSETS = null; login = { email: '', sent: false, busy: false, msg: '' }; nav('accueil'); return; }
+  if (t.id === 'a-logout') { await SB.auth.signOut(); ADMIN = false; REV = null; ART = ASSETS = null; login = { email: '', sent: false, busy: false, msg: '' }; nav('accueil'); return; }
   if (d.admx) return ask('Retirer l’accès administrateur de ' + d.admx + ' ?', async () => { const { error } = await SB.from('admins').delete().eq('email', d.admx); toast(error ? 'Échec : ' + error.message : 'Accès retiré.'); loadAdmins(); });
   if (t.id === 'a-publish') return publish();
   if (t.id === 'a-discard') return ask('Annuler toutes les modifications non publiées ?', () => { S = norm(JSON.parse(JSON.stringify(PUB))); commit(); });
@@ -913,6 +953,11 @@ document.addEventListener('click', async e => {
   if (d.adx) return ask('Supprimer cette publicité ?', () => { const a = S.ads.find(x => x.id === d.adx); S.ads = S.ads.filter(x => x.id !== d.adx); commit(false, 'Publicité supprimée : ' + (a ? a.title : '')); nav('admin-pubs'); });
   if (d.jbt) { const j = S.jobs[+d.jbt]; j.active = j.active === false; return commit(true, (j.active ? 'Offre rouverte : ' : 'Offre fermée : ') + j.t); }
   if (d.jbx) return ask('Supprimer cette offre d’emploi ?', () => { S.jobs = S.jobs.filter((x, n) => (x.id || 'j' + n) !== d.jbx); commit(false, 'Offre d’emploi supprimée'); nav('admin-emplois'); });
+  if (d.cay) { caYear = +d.cay; return render(true); }
+  if (d.cax) return ask('Supprimer définitivement cette recette ?', async () => { const { error } = await SB.from('revenus').delete().eq('id', d.cax); if (error) return toast('Échec : ' + error.message); await loadRev(); toast('Recette supprimée.'); nav('admin-ca'); });
+  if (t.id === 'ca-csv') { const st = caStats(caYear), q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const csv = '\ufeffDate;Pôle;Client;Libellé;Montant;Devise\n' + st.rows.map(x => [x.date, x.pole, x.client, x.libelle, String(x.montant).replace('.', ','), x.devise].map(q).join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'chiffre-affaires-' + caYear + '.csv'; document.body.appendChild(a); a.click(); a.remove(); return; }
   if (d.rvt) { const x = S.reviews[+d.rvt]; x.active = x.active === false; return commit(true, (x.active ? 'Avis affiché : ' : 'Avis masqué : ') + x.n); }
   if (d.rvx) return ask('Supprimer cet avis ?', () => { S.reviews = S.reviews.filter(y => y.id !== d.rvx); commit(false, 'Avis supprimé'); nav('admin-avis'); });
   if (d.plinks) { S.plinks = d.plinks; return commit(true, d.plinks === 'public' ? 'Liens partenaires visibles par tous' : 'Liens partenaires réservés à l’administration'); }
@@ -960,6 +1005,12 @@ document.addEventListener('submit', async e => {
     if (id) { const j = S.jobs.find((x, n) => (x.id || 'j' + n) === id); Object.assign(j, data, { id }); commit(true, 'Offre modifiée : ' + data.t); toast('Enregistré. Pensez à publier.'); }
     else { S.jobs.unshift({ id: uid('j'), ...data }); commit(false, 'Offre créée : ' + data.t); toast('Offre créée. Pensez à publier.'); nav('admin-emplois'); }
     return; }
+  if (f.id === 'caf') { const mt = parseFloat(String($('#ca-mt').value).replace(',', '.'));
+    if (!v('ca-date') || !(mt >= 0)) return toast('Indiquez une date et un montant valides.');
+    const row = { date: v('ca-date'), pole: v('ca-pole'), client: v('ca-client'), libelle: v('ca-lib'), montant: mt, devise: v('ca-dev') || 'USD' }, id = f.dataset.id;
+    const { error } = id ? await SB.from('revenus').update(row).eq('id', id) : await SB.from('revenus').insert({ ...row, created_by: SB_EMAIL });
+    if (error) return toast('Échec : ' + error.message);
+    await loadRev(); caYear = +row.date.slice(0, 4); toast(id ? 'Recette modifiée.' : 'Recette enregistrée.'); nav('admin-ca'); return; }
   if (f.id === 'rvf') { const fi = $('#rv-ph'); let ph = ''; if (fi && fi.files[0]) ph = (await upload(fi.files[0])) || '';
     const id = f.dataset.id, data = { n: v('rv-n'), r: v('rv-r'), co: v('rv-co'), st: +v('rv-st') || 5, t: v('rv-t'), active: on('rv-on') };
     S.reviews = S.reviews || [];
@@ -991,7 +1042,7 @@ async function sbCheck() {
   if (!session) { ADMIN = false; ART = ASSETS = null; if (draftDirty) { S = norm(JSON.parse(JSON.stringify(PUB))); draftDirty = false; } return render(true); }
   SB_EMAIL = (session.user.email || '').toLowerCase();
   const { data: ok } = await SB.rpc('is_admin');
-  if (ok) { ADMIN = true; ART = { sb: true }; ASSETS = { sb: true }; login = { email: '', sent: false, busy: false, msg: '' };
+  if (ok) { ADMIN = true; ART = { sb: true }; ASSETS = { sb: true }; loadRev().then(() => render(true)); login = { email: '', sent: false, busy: false, msg: '' };
     if (/[?&](admin|code)=/.test(location.search)) { history.replaceState(null, '', location.pathname + '#admin'); } if (!route().startsWith('admin')) nav('admin'); else render(true); }
   else { await SB.auth.signOut(); ADMIN = false; login = { email: SB_EMAIL, sent: false, busy: false, msg: 'Cette adresse n’est pas autorisée à administrer le site.' }; render(true); }
 }

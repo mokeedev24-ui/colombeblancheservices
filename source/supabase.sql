@@ -48,3 +48,20 @@ drop policy if exists "media envoi admin" on storage.objects;
 create policy "media envoi admin" on storage.objects for insert to authenticated with check (bucket_id = 'media' and public.is_admin());
 drop policy if exists "media suppression admin" on storage.objects;
 create policy "media suppression admin" on storage.objects for delete to authenticated using (bucket_id = 'media' and public.is_admin());
+
+-- Chiffre d'affaires : visible et modifiable uniquement par les administrateurs
+create table if not exists public.revenus (
+  id uuid primary key default gen_random_uuid(),
+  date date not null,
+  pole text,
+  client text,
+  libelle text,
+  montant numeric(14,2) not null check (montant >= 0),
+  devise text not null default 'USD' check (devise in ('USD', 'CDF')),
+  created_at timestamptz not null default now(),
+  created_by text
+);
+alter table public.revenus enable row level security;
+revoke all on public.revenus from anon;
+grant select, insert, update, delete on public.revenus to authenticated;
+create policy "revenus admin" on public.revenus for all to authenticated using (public.is_admin()) with check (public.is_admin());
