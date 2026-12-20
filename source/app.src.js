@@ -438,14 +438,14 @@ function pagePole(p) {
 /* ---------- L'ENTREPRISE (statuts) ---------- */
 function pageEntreprise() {
   const c = C();
-  const legal = [['Dénomination', c.name], ['Forme juridique', 'Société à responsabilité limitée (SARL), Acte uniforme OHADA'], ['RCCM', c.rccm], ['Identification nationale', c.idnat], ['Numéro d’impôt', c.nif], ['CNSS', c.cnss], ['Acte notarié', c.acte], ['Siège social statutaire', c.siege], ['Bureaux', c.office], ['Capital social', 'Équivalent en francs congolais de 300 USD, entièrement libéré'], ['Durée', '99 ans à compter de l’immatriculation au RCCM'], ['Exercice social', 'Du 1er janvier au 31 décembre'], ['Gérant statutaire', c.gerant + ' (mandat de 5 ans renouvelable)']];
+  const legal = [['Dénomination', c.name], ['Forme juridique', 'Société à responsabilité limitée (SARL), Acte uniforme OHADA'], ['RCCM', c.rccm], ['Identification nationale', c.idnat], ['Numéro d’impôt', c.nif], ['CNSS', c.cnss], ['Acte notarié', c.acte], ['Siège social statutaire', c.siege], ['Bureaux', c.office], ['Durée', '99 ans à compter de l’immatriculation au RCCM'], ['Exercice social', 'Du 1er janvier au 31 décembre'], ['Gérant statutaire', c.gerant + ' (mandat de 5 ans renouvelable)']];
   const gov = [
    ['Le Gérant', 'Représente, gère et administre la société. Il dispose de tous les pouvoirs pour agir au nom et pour le compte de la société, vis-à-vis des tiers et en justice. Il est responsable des infractions à la loi, aux statuts et des fautes de gestion.'],
    ['L’Assemblée générale ordinaire', 'Se réunit chaque année au plus tard le 31 mars. Elle statue sur les comptes et prend les décisions courantes à la majorité de plus de la moitié des parts sociales.'],
    ['L’Assemblée générale extraordinaire', 'Seule compétente pour modifier les statuts et agréer de nouveaux associés, à la majorité des trois quarts des parts sociales.'],
    ['Le contrôle', 'Tant que la société compte cinq associés ou moins, chaque associé exerce les pouvoirs de commissaire. Au-delà, un ou plusieurs commissaires aux comptes sont nommés.'],
    ['La transparence', 'Toute convention entre la société et un gérant ou un associé est soumise à l’autorisation de l’assemblée. Les prêts et cautions au profit des dirigeants sont interdits.'],
-   ['Les résultats', '10 % du bénéfice est affecté à la réserve légale jusqu’à atteindre un cinquième du capital ; le reste est réparti selon la décision de l’assemblée.']];
+   ['Les résultats', 'Une part des bénéfices est mise en réserve chaque année, conformément au droit OHADA ; le reste est affecté selon la décision de l’assemblée.']];
   return `${pageTop('Une société en règle, gouvernée avec rigueur', 'Constituée en août 2024 par acte notarié et immatriculée au Registre du commerce et du crédit mobilier, Colombe Blanche Services SARL est régie par le droit OHADA.', 'shield', 'L’entreprise')}
   <section class="band" id="e-qui"><div class="wrap two"><div><span class="kick">Qui sommes-nous</span><h2>Une entreprise congolaise multisectorielle</h2>
    <p class="lead">COLOMBE BLANCHE SERVICES SARL réunit le génie civil, le transport, la vente et les services, le commerce général et l’import-export au sein d’une même organisation.</p>
