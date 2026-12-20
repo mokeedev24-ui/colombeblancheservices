@@ -375,3 +375,4 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:600}label.chk inp
 .partners .plk:hover{border-color:var(--blue2);transform:translateY(-2px)}
 .partners .plk em{position:absolute;bottom:0;left:0;right:0;font-style:normal;font-size:11px;background:var(--gold);color:#1b1400;text-align:center;padding:2px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
+.login{text-align:left}.adm .side .outb{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--red);font:600 14.5px "Inter";cursor:pointer;border-radius:10px}.adm .side .outb .ic svg{width:19px;height:19px}

@@ -20,6 +20,10 @@ const DEF_COMPANY = {
 };
 const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], reviews: [], links: {}, plinks: 'admin', log: [], org: { dg: '', div: {}, team: [] } });
 const ART_TXT = window.CB_ARTICLES || {};
+/* Supabase : connexion des administrateurs sur le domaine */
+const SUPA_CFG = window.CB_SUPA || {};
+const SB = (!window.claude && SUPA_CFG.url && SUPA_CFG.key && window.supabase) ? window.supabase.createClient(SUPA_CFG.url, SUPA_CFG.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
+let SB_EMAIL = '', login = { email: '', sent: false, busy: false, msg: '' };
 function norm(s) { const b = blank(); s = s && typeof s === 'object' ? s : {}; for (const k in b) if (s[k] === undefined) s[k] = b[k]; s.org = Object.assign(b.org, s.org || {}); return s; }
 PUB = norm(PUB);
 let S = PUB; // état affiché (brouillon admin si présent)
@@ -265,7 +269,7 @@ function footer() {
   <div><h4>Entreprise</h4><ul><li><a href="#entreprise">Qui sommes-nous</a></li><li><a href="#entreprise" data-to="entreprise:e-gouv">Gouvernance</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#partenaires">Partenaires</a></li></ul></div>
   <div><h4>Ressources</h4><ul><li><a href="#actualites">Actualités</a></li><li><a href="#carrieres">Carrières</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact" data-general="1">Demander un devis</a></li></ul></div>
   <div><h4>Contact</h4><a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
-  </div><div class="base"><span>© ${new Date().getFullYear()} ${esc(c.name)} · RCCM ${esc(c.rccm)} · Id. Nat ${esc(c.idnat)}</span><span>Société à responsabilité limitée régie par l’Acte uniforme OHADA</span></div></div></footer>`;
+  </div><div class="base"><span>© ${new Date().getFullYear()} ${esc(c.name)} · RCCM ${esc(c.rccm)} · Id. Nat ${esc(c.idnat)}</span><span>Société à responsabilité limitée régie par l’Acte uniforme OHADA · <a href="#admin">Espace administration</a></span></div></div></footer>`;
 }
 const waLink = (txt) => 'https://wa.me/' + String(C().whatsapp).replace(/\D/g, '') + (txt ? '?text=' + encodeURIComponent(txt) : '');
 const WA_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>';
@@ -599,7 +603,7 @@ function aShell(r, crumbs, title, sub, actions, body) {
   return `<section class="adm"><div class="adm-shell">
    <nav class="side" aria-label="Administration"><div class="side-h"><img src="img/logo-dark.png" alt=""><span><b>Administration</b><small>Colombe Blanche</small></span></div>
     ${AMODS.map(([h, t, ic]) => `<a href="#${h}" class="${mod[0] === h ? 'on' : ''}"><span class="ic">${ico(ic)}</span>${esc(t)}</a>`).join('')}
-    <a href="#accueil" class="out"><span class="ic">${ico('eye')}</span>Voir le site</a></nav>
+    <a href="#accueil" class="out"><span class="ic">${ico('eye')}</span>Voir le site</a>${SB ? `<button class="outb" id="a-logout"><span class="ic">${ico('shield')}</span>Se déconnecter</button><small class="note" style="padding:4px 12px">${esc(SB_EMAIL)}</small>` : ''}</nav>
    <div class="amain">
     <div class="pubbar ${draftDirty ? '' : 'clean'}"><span>${draftDirty ? 'Modifications en brouillon : les clients voient encore la version précédente.' : 'Tout est publié. Le site public est à jour.'}</span>
      <span style="display:flex;gap:8px;flex-wrap:wrap">${draftDirty ? '<button class="btn sm ghost" id="a-discard">Annuler les modifications</button><button class="btn sm" id="a-publish">Publier sur le site</button>' : ''}</span></div>
@@ -611,6 +615,12 @@ function aShell(r, crumbs, title, sub, actions, body) {
 const lk = (h, t) => `<a href="#${h}">${esc(t)}</a>`;
 
 function pageAdmin(r) {
+  if (!ADMIN && SB) return `<section class="band"><div class="wrap" style="max-width:520px"><div class="panel login"><span class="ic" style="display:inline-grid;width:56px;height:56px;border-radius:14px;background:var(--blue);color:#fff;place-items:center">${ico('shield')}</span><h2 style="margin-top:14px">Espace administration</h2>
+    ${login.sent ? `<p class="lead">Un e-mail de connexion a été envoyé à <b>${esc(login.email)}</b>.</p><p>Ouvrez le lien reçu <b>sur cet appareil</b>. Si l’e-mail contient un code à 6 chiffres, vous pouvez aussi le saisir ici :</p>
+      <form class="form" id="lgc" style="grid-template-columns:minmax(0,1fr)"><label>Code reçu par e-mail<input id="lg-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label><button class="btn" type="submit">Se connecter</button></form><p style="margin-top:12px"><button class="btn ghost sm" id="lg-reset">Changer d’adresse</button></p>`
+    : `<p class="lead">Saisissez votre adresse e-mail d’administrateur. Vous recevrez un lien de connexion, sans mot de passe.</p>
+      <form class="form" id="lgf" style="grid-template-columns:minmax(0,1fr)"><label>Adresse e-mail<input id="lg-email" type="email" required autocomplete="email" value="${esc(login.email)}"></label><button class="btn" type="submit" ${login.busy ? 'disabled' : ''}>${login.busy ? 'Envoi…' : 'Recevoir le lien de connexion'}</button></form>`}
+    ${login.msg ? `<p class="note" style="margin-top:12px">${esc(login.msg)}</p>` : ''}<p style="margin-top:20px">${backBtn()}</p></div></div></section>`;
   if (!ADMIN) return `<section class="band"><div class="wrap" style="text-align:center;max-width:620px"><span class="ic" style="display:inline-grid;width:64px;height:64px;border-radius:16px;background:var(--blue);color:#fff;place-items:center">${ico('shield')}</span><h2 style="margin-top:16px">Espace réservé à l’administration</h2><p class="lead" style="margin:0 auto">Cet espace est accessible uniquement aux personnes habilitées par la direction de Colombe Blanche Services SARL.</p><p style="margin-top:20px">${backBtn()}</p></div></section>`;
   const all = allImgs(), c = C();
 
@@ -731,7 +741,8 @@ function pageAdmin(r) {
         <div class="full"><button class="btn" type="submit">Enregistrer</button></div></form>
        <div><p class="note" style="margin:0 0 8px">Aperçu</p>${isNew ? '<div class="panel note">L’aperçu apparaît après l’enregistrement.</div>' : `<div class="reviews one"><figure class="rev"><div class="rtop">${STARS(+x.st || 5)}<span class="vbadge">${ico('check')} Partenaire vérifié</span></div><blockquote>${esc(x.t)}</blockquote><figcaption><span class="oph sm">${safeUrl(x.ph) ? `<img src="${esc(x.ph)}" alt="">` : esc(initials(x.n))}</span><span><b>${esc(x.n)}</b><small>${esc([x.r, x.co].filter(Boolean).join(' · '))}</small></span></figcaption></figure></div>`}</div></div>`); }
 
-  if (r === 'admin-acces') return aShell(r, ['Accès et pouvoirs'], 'Accès et pouvoirs', 'Qui décide quoi, selon les statuts d’août 2024, et qui accède à cet espace.', '', `<div class="panel"><h3>Pouvoirs selon les statuts</h3><div class="scroll"><table class="tbl"><thead><tr><th>Organe</th><th>Pouvoirs</th><th>Articles</th></tr></thead><tbody>
+  if (r === 'admin-acces') return aShell(r, ['Accès et pouvoirs'], 'Accès et pouvoirs', 'Qui décide quoi, selon les statuts d’août 2024, et qui accède à cet espace.', '', (SB ? `<div class="panel"><h3>Administrateurs du site</h3><p class="note">Ces adresses peuvent se connecter et tout gérer sur colombeblancheservices.tech.</p><div id="adm-list"><p class="note">Chargement…</p></div>
+    <form class="form" id="admf" style="margin-top:14px"><label>Ajouter un administrateur<input id="adm-email" type="email" required placeholder="adresse@exemple.com"></label><div style="align-self:end"><button class="btn sm" type="submit">Ajouter</button></div></form></div>` : '') + `<div class="panel"><h3>Pouvoirs selon les statuts</h3><div class="scroll"><table class="tbl"><thead><tr><th>Organe</th><th>Pouvoirs</th><th>Articles</th></tr></thead><tbody>
     <tr><td><b>Assemblée générale ordinaire</b></td><td>Approuve les comptes (au plus tard le 31 mars), nomme et révoque le gérant, fixe sa rémunération, affecte les résultats. Majorité : plus de la moitié des parts ; en 2e convocation, majorité des votes émis.</td><td>18, 30, 33, 37</td></tr>
     <tr><td><b>Assemblée générale extraordinaire</b></td><td>Modifie les statuts, agrée les nouveaux associés, transfère le siège hors de Kinshasa. Majorité : trois quarts des parts (moitié pour une augmentation de capital par incorporation de réserves).</td><td>4, 31, 34</td></tr>
     <tr><td><b>Gérant statutaire</b></td><td>Représente, gère et administre la société ; agit en justice ; peut transférer le siège dans Kinshasa ; dresse l’inventaire, les comptes annuels et le rapport de gestion ; accomplit les formalités de publicité.</td><td>4, 17, 19, 36, 42</td></tr>
@@ -772,6 +783,12 @@ function commit(rerender = true, msg) {
 }
 function buildDoc(state) { return SHELL.replace('__STATE__', () => JSON.stringify(state).replace(/</g, '\\u003c')); }
 async function publish() {
+  if (SB && ADMIN) { const btn = $('#a-publish'); if (btn) { btn.disabled = true; btn.textContent = 'Publication…'; }
+    const out = JSON.parse(JSON.stringify(S)); out.publishedAt = Date.now(); out.log = [{ at: out.publishedAt, m: 'Site publié par ' + SB_EMAIL }, ...(out.log || [])].slice(0, 30);
+    const { error } = await SB.from('site_state').update({ data: out, updated_at: new Date().toISOString(), updated_by: SB_EMAIL }).eq('id', 1);
+    if (error) { toast('La publication a échoué : ' + error.message); if (btn) { btn.disabled = false; btn.textContent = 'Publier sur le site'; } return; }
+    PUB = norm(out); S = norm(JSON.parse(JSON.stringify(out))); draftDirty = false; try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    render(true); toast('Publié : le site est à jour pour tous les visiteurs.'); return; }
   if (!ART) return toast('Publication impossible depuis cet accès.');
   const btn = $('#a-publish'); if (btn) { btn.disabled = true; btn.textContent = 'Publication…'; }
   let saved = null; try { saved = localStorage.getItem(DRAFT_KEY); localStorage.removeItem(DRAFT_KEY); } catch (e) {}
@@ -788,6 +805,10 @@ async function upload(file) {
   if (!ASSETS || !file) return null;
   if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { toast('Format accepté : JPEG, PNG, WebP ou GIF.'); return null; }
   toast('Envoi de l’image…');
+  if (SB) { const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg', path = uid('i') + '.' + ext;
+    const { error } = await SB.storage.from('media').upload(path, file, { contentType: file.type, upsert: false });
+    if (error) { toast('Échec de l’envoi : ' + error.message); return null; }
+    toast('Image envoyée.'); return SB.storage.from('media').getPublicUrl(path).data.publicUrl; }
   try { const r = await ASSETS.upload(file); toast('Image envoyée.'); return '/_blob/' + r.id; }
   catch (e) { toast((e && e.message) || 'Échec de l’envoi.'); return null; }
 }
@@ -815,6 +836,7 @@ function render(keepScroll) {
     `<div class="lb" id="lb" role="dialog" aria-label="Photo"><button class="x" aria-label="Fermer">✕</button><button class="pv" aria-label="Précédente">‹</button><div><img id="lb-i" alt=""><p id="lb-c"></p></div><button class="nx" aria-label="Suivante">›</button></div>
      <div class="toast" id="toast" role="status"></div><div class="dlg" id="dlg"><div class="in"><p id="dlg-t"></p><div class="row"><button class="btn ghost sm" id="dlg-no">Annuler</button><button class="btn red sm" id="dlg-ok">Confirmer</button></div></div></div>`;
   if (r === 'realisations') renderGallery();
+  if (r === 'admin-acces' && SB && ADMIN) loadAdmins();
   if (r === 'contact' || dp) fillOpts();
   let target = null;
   if (r !== lastRoute) {
@@ -858,7 +880,10 @@ document.addEventListener('click', async e => {
   if (t.matches('.lb .pv')) { lbIdx = (lbIdx - 1 + lbList.length) % lbList.length; return showLb(); }
   if (t.matches('.lb .nx')) { lbIdx = (lbIdx + 1) % lbList.length; return showLb(); }
   if (t.id === 'q-copy') { try { await navigator.clipboard.writeText(quoteText()); toast('Message copié.'); } catch (x) { toast('Copie refusée par le navigateur.'); } return; }
+  if (t.id === 'lg-reset') { login = { email: login.email, sent: false, busy: false, msg: '' }; return render(true); }
   if (!ADMIN) return;
+  if (t.id === 'a-logout') { await SB.auth.signOut(); ADMIN = false; ART = ASSETS = null; login = { email: '', sent: false, busy: false, msg: '' }; nav('accueil'); return; }
+  if (d.admx) return ask('Retirer l’accès administrateur de ' + d.admx + ' ?', async () => { const { error } = await SB.from('admins').delete().eq('email', d.admx); toast(error ? 'Échec : ' + error.message : 'Accès retiré.'); loadAdmins(); });
   if (t.id === 'a-publish') return publish();
   if (t.id === 'a-discard') return ask('Annuler toutes les modifications non publiées ?', () => { S = norm(JSON.parse(JSON.stringify(PUB))); commit(); });
   if (d.hide) return ask('Retirer cette image du site ? Vous pourrez la rétablir plus tard.', () => { S.hidden[d.hide] = true; commit(true, 'Image retirée du site'); });
@@ -894,7 +919,13 @@ document.addEventListener('submit', async e => {
     const out = $('#q-out'); out.innerHTML = `<a class="btn red" href="${esc(wa)}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a><br><span style="display:block;margin-top:10px">Ou envoyez-le par e-mail à ${esc(c.email)} avec le bouton « Copier le message ».</span>`; return; }
   if (f.id === 'cf') { const v = id => ($('#' + id)?.value || '').trim(); const txt = `Bonjour Colombe Blanche Services,\nCandidature : ${v('c-poste') || 'candidature spontanée'}\nNom : ${v('c-nom')}\nTéléphone : ${v('c-tel')}\n\n${v('c-msg')}`;
     $('#c-out').innerHTML = `<a class="btn red" href="${esc(waLink(txt))}" target="_blank" rel="noopener">Ouvrir WhatsApp et envoyer</a>`; return; }
+  if (f.id === 'lgf' && SB) { login.email = ($('#lg-email').value || '').trim().toLowerCase(); login.busy = true; login.msg = ''; render(true);
+    const { error } = await SB.auth.signInWithOtp({ email: login.email, options: { emailRedirectTo: location.origin + location.pathname + '?admin=1' } });
+    login.busy = false; if (error) login.msg = 'Envoi impossible : ' + error.message; else login.sent = true; return render(true); }
+  if (f.id === 'lgc' && SB) { const { error } = await SB.auth.verifyOtp({ email: login.email, token: ($('#lg-code').value || '').trim(), type: 'email' });
+    if (error) { login.msg = 'Code incorrect ou expiré.'; return render(true); } return sbCheck(); }
   if (!ADMIN) return;
+  if (f.id === 'admf' && SB) { const em = ($('#adm-email').value || '').trim().toLowerCase(); const { error } = await SB.from('admins').insert({ email: em }); toast(error ? 'Échec : ' + error.message : em + ' est maintenant administrateur.'); loadAdmins(); return; }
   const v = id => ($('#' + id)?.value || '').trim(), on = id => !!$('#' + id)?.checked;
   if (f.id === 'adf') { const fi = $('#ad-img'); let img = ''; if (fi && fi.files[0]) img = (await upload(fi.files[0])) || '';
     const l = v('ad-link'), link = l === 'wa' ? waLink() : l, id = f.dataset.id;
@@ -925,7 +956,28 @@ for (const i of IMGS) if (S.captions['g:' + i.id] !== undefined) i.g = S.caption
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 render();
 scrollTo(0, 0);
-(async () => {
+async function loadAdmins() {
+  const el = $('#adm-list'); if (!el || !SB) return;
+  const { data, error } = await SB.from('admins').select('email,added_at').order('added_at');
+  if (error) { el.innerHTML = `<p class="note">${esc(error.message)}</p>`; return; }
+  el.innerHTML = `<div class="alist">${data.map(a => `<div class="aitem" style="grid-template-columns:minmax(0,1fr) auto"><span class="atx"><b>${esc(a.email)}</b><span>Depuis le ${esc(new Date(a.added_at).toLocaleDateString('fr-FR'))}</span></span>${a.email === SB_EMAIL ? '<span class="badge on">Vous</span>' : `<button class="btn sm ghost" data-admx="${esc(a.email)}">Retirer</button>`}</div>`).join('')}</div>`;
+}
+async function sbCheck() {
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) { ADMIN = false; ART = ASSETS = null; if (draftDirty) { S = norm(JSON.parse(JSON.stringify(PUB))); draftDirty = false; } return render(true); }
+  SB_EMAIL = (session.user.email || '').toLowerCase();
+  const { data: ok } = await SB.rpc('is_admin');
+  if (ok) { ADMIN = true; ART = { sb: true }; ASSETS = { sb: true }; login = { email: '', sent: false, busy: false, msg: '' };
+    if (/[?&](admin|code)=/.test(location.search)) { history.replaceState(null, '', location.pathname + '#admin'); } if (!route().startsWith('admin')) nav('admin'); else render(true); }
+  else { await SB.auth.signOut(); ADMIN = false; login = { email: SB_EMAIL, sent: false, busy: false, msg: 'Cette adresse n’est pas autorisée à administrer le site.' }; render(true); }
+}
+if (SB) (async () => {
+  try { const { data, error } = await SB.from('site_state').select('data').eq('id', 1).single();
+    if (!error && data && data.data && Object.keys(data.data).length) { PUB = norm(data.data); if (!draftDirty) S = norm(JSON.parse(JSON.stringify(PUB))); draftDirty = JSON.stringify(S) !== JSON.stringify(PUB); for (const i of IMGS) if (S.captions['g:' + i.id] !== undefined) i.g = S.captions['g:' + i.id]; render(true); } } catch (e) {}
+  SB.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN') setTimeout(sbCheck, 0); });
+  await sbCheck();
+})();
+else (async () => {
   try {
     const user = await window.claude?.use?.('user');
     ADMIN = !!(user && await user.canEdit());
