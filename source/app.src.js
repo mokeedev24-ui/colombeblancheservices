@@ -672,7 +672,9 @@ document.addEventListener('submit', async e => {
 /* catégories personnalisées des images d'origine */
 for (const i of IMGS) if (S.captions['g:' + i.id] !== undefined) i.g = S.captions['g:' + i.id];
 
+try { history.scrollRestoration = 'manual'; } catch (e) {}
 render();
+scrollTo(0, 0);
 (async () => {
   try {
     const user = await window.claude?.use?.('user');
