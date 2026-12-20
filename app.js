@@ -18,7 +18,7 @@ const DEF_COMPANY = {
   rccm: 'CD/KNG/RCCM/24-2-3254', idnat: '01-C1006-N61590E', nif: 'A2505199E', cnss: '1016367400',
   acte: '24/KNG/IM/453464', gerant: 'Ir. Elie INKAMBA MOYOKA'
 };
-const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], reviews: [], log: [], org: { dg: '', div: {}, team: [] } });
+const blank = () => ({ v: 1, company: {}, hidden: {}, captions: {}, replaced: {}, added: [], ads: [], jobs: [], reviews: [], links: {}, plinks: 'admin', log: [], org: { dg: '', div: {}, team: [] } });
 const ART_TXT = window.CB_ARTICLES || {};
 function norm(s) { const b = blank(); s = s && typeof s === 'object' ? s : {}; for (const k in b) if (s[k] === undefined) s[k] = b[k]; s.org = Object.assign(b.org, s.org || {}); return s; }
 PUB = norm(PUB);
@@ -365,11 +365,14 @@ ${vitrineBands()}
  <div class="gal">${rea.slice(0, 8).map((i, n) => fig(i, n === 0 ? 'big' : '')).join('')}</div></div></section>
 
 ${par.length ? `<section class="band alt" id="s-partenaires"><div class="wrap"><div class="rowhead"><div><span class="kick">Partenaires</span><h2>Ils nous font confiance</h2></div><a class="btn ghost sm" href="#partenaires">Devenir partenaire</a></div>
- <div class="partners">${par.map(i => `<div title="${esc(i.cap)}"><img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy"></div>`).join('')}</div></div></section>` : ''}
+ <div class="partners">${par.map(plogo).join('')}</div></div></section>` : ''}
 
 ${reviewsBlock()}
 <section class="band"><div class="wrap"><div class="ctaband"><div><h3>Un projet en RDC ou depuis l’étranger ?</h3><p>Décrivez votre besoin : nous revenons vers vous avec une étude et un devis.</p></div><a class="btn light" href="#contact" data-general="1">Demander un devis</a></div></div></section>`;
 }
+const plogo = i => { const u = safeUrl((S.links || {})[i.id]); const show = u && /^https:/.test(u) && (S.plinks === 'public' || ADMIN);
+  const img = `<img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy">`;
+  return show ? `<a class="plk" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(i.cap)} — ouvrir le site">${img}${ADMIN && S.plinks !== 'public' ? '<em>Lien visible par l’administration</em>' : ''}</a>` : `<div title="${esc(i.cap)}">${img}</div>`; };
 const STARS = n => `<span class="stars" aria-label="${n} sur 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
 function reviewsBlock(head = true) {
   const rv = (S.reviews || []).filter(r => r.active !== false && r.t); if (!rv.length) return '';
@@ -462,7 +465,7 @@ function pageRealisations() {
 function pagePartenaires() {
   const par = imgs('partenaires');
   return `${pageTop('Nos partenaires', 'Des entreprises et organisations avec lesquelles nous construisons des relations durables.', 'users', 'Partenaires')}
-  <section class="band"><div class="wrap"><div class="partners">${par.map(i => `<div title="${esc(i.cap)}"><img src="${esc(i.src)}" alt="${esc(i.cap)}" loading="lazy"></div>`).join('')}</div></div></section>
+  <section class="band"><div class="wrap"><div class="partners">${par.map(plogo).join('')}</div></div></section>
   ${reviewsBlock()}
   <section class="band alt"><div class="wrap two"><div><span class="kick">Devenir partenaire</span><h2>Grandissons ensemble</h2>
    <p class="lead">Fournisseurs, sous-traitants, investisseurs, transporteurs, importateurs ou institutions : nous sommes ouverts aux partenariats sérieux et durables.</p>
@@ -649,6 +652,7 @@ function pageAdmin(r) {
     const k = r.slice(13), t = SECS[k]; if (!t) return aShell(r, [lk('admin-images', 'Images du site')], 'Rubrique introuvable', '', '', '');
     const l = all.filter(i => i.sec === k);
     return aShell(r, [lk('admin-images', 'Images du site'), esc(t)], t, `${l.filter(i => !i.off).length} image(s) visibles. Touchez une image pour l’ouvrir.`, ASSETS ? `<label class="btn sm">${ico('plus')} Ajouter une image<input type="file" accept="image/*" data-add="${k}" hidden></label>` : '',
+      (k === 'partenaires' ? `<div class="panel"><h3>Liens des logos partenaires</h3><p class="note">Ajoutez le site web de chaque partenaire en ouvrant son logo. Choisissez ensuite qui peut cliquer sur les logos.</p><div class="seg">${[['admin', 'Administration seulement'], ['public', 'Tous les visiteurs']].map(([v, t]) => `<button class="chip ${S.plinks === v || (!S.plinks && v === 'admin') ? 'on' : ''}" data-plinks="${v}">${t}</button>`).join('')}</div><p class="note" style="margin-top:10px">${Object.values(S.links || {}).filter(Boolean).length} logo(s) avec un lien. Avant de passer à « Tous les visiteurs », vérifiez que chaque partenariat est réel et que le partenaire accepte d’apparaître.</p></div>` : '') +
       `<div class="igrid">${l.map(i => `<a class="icard ${i.off ? 'off' : ''}" href="#admin-image-${esc(i.id)}"><div class="ph"><img src="${esc(i.src)}" alt="" loading="lazy"></div><span>${esc(i.cap)}</span>${i.off ? '<em>Masquée</em>' : ''}</a>`).join('')}</div>`);
   }
 
@@ -659,7 +663,8 @@ function pageAdmin(r) {
       `<a class="btn sm ghost" href="#admin-image-${esc(pv.id)}" data-replace="1">‹ Précédente</a><a class="btn sm ghost" href="#admin-image-${esc(nx.id)}" data-replace="1">Suivante ›</a>`,
       `<div class="edit2"><div class="ph big ${i.off ? 'offimg' : ''}"><img src="${esc(i.src)}" alt=""></div>
        <div class="panel"><div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Légende<textarea data-cap="${esc(i.id)}">${esc(i.cap)}</textarea></label>
-        ${i.sec === 'realisations' ? `<label>Catégorie<input data-grp="${esc(i.id)}" value="${esc(i.g || '')}"></label>` : ''}</div>
+        ${i.sec === 'realisations' ? `<label>Catégorie<input data-grp="${esc(i.id)}" value="${esc(i.g || '')}"></label>` : ''}
+        ${i.sec === 'partenaires' ? `<label>Site web du partenaire<input type="url" data-plink="${esc(i.id)}" value="${esc((S.links || {})[i.id] || '')}" placeholder="https://…"></label><p class="note" style="margin:0">Le logo devient cliquable et ouvre ce site. Adresse commençant par https:// uniquement.</p>` : ''}</div>
         <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${i.off ? `<button class="btn sm" data-show="${esc(i.id)}">Rétablir sur le site</button>` : `<button class="btn sm red" data-hide="${esc(i.id)}">${i.def ? 'Supprimer du site' : 'Masquer'}</button>`}
         ${ASSETS ? `<label class="btn sm ghost">Remplacer l’image<input type="file" accept="image/*" data-rep="${esc(i.id)}" hidden></label>` : ''}${!i.def ? `<button class="btn sm ghost" data-del="${esc(i.id)}">Effacer définitivement</button>` : ''}</div>
         <p class="note" style="margin-top:14px">Une image d’origine supprimée reste récupérable avec « Rétablir ».</p></div></div>`);
@@ -866,6 +871,7 @@ document.addEventListener('click', async e => {
   if (d.jbx) return ask('Supprimer cette offre d’emploi ?', () => { S.jobs = S.jobs.filter((x, n) => (x.id || 'j' + n) !== d.jbx); commit(false, 'Offre d’emploi supprimée'); nav('admin-emplois'); });
   if (d.rvt) { const x = S.reviews[+d.rvt]; x.active = x.active === false; return commit(true, (x.active ? 'Avis affiché : ' : 'Avis masqué : ') + x.n); }
   if (d.rvx) return ask('Supprimer cet avis ?', () => { S.reviews = S.reviews.filter(y => y.id !== d.rvx); commit(false, 'Avis supprimé'); nav('admin-avis'); });
+  if (d.plinks) { S.plinks = d.plinks; return commit(true, d.plinks === 'public' ? 'Liens partenaires visibles par tous' : 'Liens partenaires réservés à l’administration'); }
   if (d.pox) return ask('Supprimer ce poste ? Ses subordonnés seront rattachés au poste supérieur.', () => { const ns = ensureNodes(), n = ns.find(x => x.id === d.pox); if (!n) return; ns.forEach(x => { if (x.p === n.id) x.p = n.p; }); S.org.nodes = ns.filter(x => x.id !== n.id); commit(false, 'Poste supprimé : ' + n.t); nav('admin-organigramme'); });
   if (d.porm) { const n = ensureNodes().find(x => x.id === d.porm); if (n) { delete n.ph; commit(true, 'Photo retirée : ' + n.t); } return; }
 });
@@ -876,6 +882,7 @@ document.addEventListener('change', async e => {
   if (!ADMIN) return;
   if (d.cap !== undefined) { S.captions[d.cap] = t.value.trim(); return commit(false, 'Légende modifiée'); }
   if (d.grp !== undefined) { const a = S.added.find(x => x.id === d.grp); if (a) a.g = t.value.trim(); else { const i = IMGS.find(x => x.id === d.grp); if (i) i.g = t.value.trim(); S.captions['g:' + d.grp] = t.value.trim(); } return commit(false, 'Catégorie modifiée'); }
+  if (d.plink !== undefined) { const u = t.value.trim(); S.links = S.links || {}; if (!u) delete S.links[d.plink]; else if (/^https:\/\/[^\s"'<>]+$/.test(u)) S.links[d.plink] = u; else { toast('L’adresse doit commencer par https://'); return; } return commit(false, 'Lien partenaire modifié'); }
   if (d.co) { S.company[d.co] = t.value.trim(); return commit(false, 'Coordonnées modifiées'); }
   if (d.add) { const u = await upload(t.files[0]); if (u) { const id = uid('a'); S.added.push({ id, sec: d.add, g: d.add === 'realisations' ? 'Nouveautés' : '', src: u, cap: 'Nouvelle image' }); commit(false, 'Image ajoutée : ' + SECS[d.add]); nav('admin-image-' + id); } return; }
   if (d.rep) { const u = await upload(t.files[0]); if (u) { const a = S.added.find(x => x.id === d.rep); if (a) a.src = u; else S.replaced[d.rep] = u; delete S.hidden[d.rep]; commit(true, 'Image remplacée'); } return; }

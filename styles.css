@@ -371,3 +371,7 @@ label.chk{display:flex;align-items:center;gap:10px;font-weight:600}label.chk inp
 .vbadge{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#1f9d55;background:#1f9d5518;padding:4px 10px;border-radius:99px}.vbadge svg{width:14px;height:14px}
 .rev blockquote{margin:0;font-size:16px;line-height:1.7;flex:1}.rev blockquote::before{content:"“";font:800 40px/0 "Outfit";color:var(--blue2);vertical-align:-14px;margin-right:4px}
 .rev figcaption{display:flex;align-items:center;gap:12px;padding:0;color:var(--ink)}.rev figcaption small{display:block;color:var(--mut);font-size:13px}
+.partners .plk{background:#fff;border:1px solid var(--line);border-radius:12px;aspect-ratio:3/2;display:grid;place-items:center;padding:14px;position:relative;overflow:hidden;min-height:0;transition:border-color .15s,transform .15s}
+.partners .plk:hover{border-color:var(--blue2);transform:translateY(-2px)}
+.partners .plk em{position:absolute;bottom:0;left:0;right:0;font-style:normal;font-size:11px;background:var(--gold);color:#1b1400;text-align:center;padding:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
