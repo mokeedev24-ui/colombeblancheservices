@@ -943,7 +943,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'q-copy') { try { await navigator.clipboard.writeText(quoteText()); toast('Message copié.'); } catch (x) { toast('Copie refusée par le navigateur.'); } return; }
   if (t.id === 'lg-reset') { login = { email: login.email, sent: false, busy: false, msg: '' }; return render(true); }
   if (!ADMIN) return;
-  if (t.id === 'a-logout') { await SB.auth.signOut(); ADMIN = false; REV = null; ART = ASSETS = null; login = { email: '', sent: false, busy: false, msg: '' }; nav('accueil'); return; }
+  if (t.id === 'a-logout') { await SB.auth.signOut({ scope: 'local' }); ADMIN = false; REV = null; ART = ASSETS = null; login = { email: '', sent: false, busy: false, msg: '' }; nav('accueil'); return; }
   if (d.admx) return ask('Retirer l’accès administrateur de ' + d.admx + ' ?', async () => { const { error } = await SB.from('admins').delete().eq('email', d.admx); toast(error ? 'Échec : ' + error.message : 'Accès retiré.'); loadAdmins(); });
   if (t.id === 'a-publish') return publish();
   if (t.id === 'a-discard') return ask('Annuler toutes les modifications non publiées ?', () => { S = norm(JSON.parse(JSON.stringify(PUB))); commit(); });
@@ -1046,7 +1046,7 @@ async function sbCheck() {
   const { data: ok } = await SB.rpc('is_admin');
   if (ok) { ADMIN = true; ART = { sb: true }; ASSETS = { sb: true }; loadRev().then(() => render(true)); login = { email: '', sent: false, busy: false, msg: '' };
     if (/[?&](admin|code)=/.test(location.search)) { history.replaceState(null, '', location.pathname + '#admin'); } if (!route().startsWith('admin')) nav('admin'); else render(true); }
-  else { await SB.auth.signOut(); ADMIN = false; login = { email: SB_EMAIL, sent: false, busy: false, msg: 'Cette adresse n’est pas autorisée à administrer le site.' }; render(true); }
+  else { await SB.auth.signOut({ scope: 'local' }); ADMIN = false; login = { email: SB_EMAIL, sent: false, busy: false, msg: 'Cette adresse n’est pas autorisée à administrer le site.' }; render(true); }
 }
 if (SB) (async () => {
   try { const { data, error } = await SB.from('site_state').select('data').eq('id', 1).single();
