@@ -518,3 +518,5 @@ footer{background:radial-gradient(ellipse at 80% 0%,rgba(0,94,166,.25),transpare
 #filigrane .s2{background-image:url(img/fil-transport.svg)}
 #filigrane .s3{background-image:url(img/fil-ouvrages.svg)}
 #filigrane .haut{background-image:url(img/fil-chantier.svg)}
+.nav a.inst{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(240,201,106,.45);color:#f0c96a;border-radius:999px}.nav a.inst svg{width:16px;height:16px}
+.btn svg{flex:none}

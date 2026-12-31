@@ -1,6 +1,6 @@
 {
 /* ================= Colombe Blanche Services SARL — site ================= */
-const SHELL = "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Colombe Blanche Services SARL</title>\n<meta name=\"claude:search\" content=\"Site officiel de Colombe Blanche Services SARL, entreprise multisectorielle de la R\u00e9publique D\u00e9mocratique du Congo. Il pr\u00e9sente cinq p\u00f4les (g\u00e9nie civil, transport, vente et services, commerce g\u00e9n\u00e9ral, import-export) avec leurs options, les r\u00e9alisations en photos, l'organigramme et les partenaires, plus un formulaire de devis. Un espace administration r\u00e9serv\u00e9 permet de g\u00e9rer les images et les publicit\u00e9s de l'accueil.\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap\">\n<link rel=\"stylesheet\" href=\"styles.css\">\n</head>\n<body style=\"background:#DCE3ED\">\n<div id=\"app\"><div style=\"min-height:100vh;display:grid;place-items:center;background:#020617;color:#fff;font:700 20px sans-serif\">Colombe Blanche Services SARL</div></div>\n<script id=\"cb-state\" type=\"application/json\">__STATE__</script>\n<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js\"></script>\n<script src=\"supa-config.js\"></script>\n<script src=\"content.js\"></script>\n<script src=\"app.js\"></script>\n</body>\n</html>\n";
+const SHELL = "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Colombe Blanche Services SARL</title>\n<meta name=\"claude:search\" content=\"Site officiel de Colombe Blanche Services SARL, entreprise multisectorielle de la R\u00e9publique D\u00e9mocratique du Congo. Il pr\u00e9sente cinq p\u00f4les (g\u00e9nie civil, transport, vente et services, commerce g\u00e9n\u00e9ral, import-export) avec leurs options, les r\u00e9alisations en photos, l'organigramme et les partenaires, plus un formulaire de devis. Un espace administration r\u00e9serv\u00e9 permet de g\u00e9rer les images et les publicit\u00e9s de l'accueil.\">\n<meta name=\"theme-color\" content=\"#0f172a\">\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<link rel=\"icon\" type=\"image/png\" href=\"img/favicon.png\">\n<link rel=\"apple-touch-icon\" href=\"img/apple-touch-icon.png\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"Colombe Blanche\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\">\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap\">\n<link rel=\"stylesheet\" href=\"styles.css\">\n</head>\n<body style=\"background:#DCE3ED\">\n<div id=\"app\"><div style=\"min-height:100vh;display:grid;place-items:center;background:#020617;color:#fff;font:700 20px sans-serif\">Colombe Blanche Services SARL</div></div>\n<script id=\"cb-state\" type=\"application/json\">__STATE__</script>\n<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js\"></script>\n<script src=\"supa-config.js\"></script>\n<script src=\"content.js\"></script>\n<script src=\"app.js\"></script>\n</body>\n</html>\n";
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -239,6 +239,15 @@ const DIVS = [
   { id: 'ie', pole: 'import-export', name: 'Import et export', hook: 'De vos fournisseurs étrangers à votre porte, et des produits congolais vers le monde.' }
 ];
 
+/* ---------- application installable (PWA) ---------- */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+const canInstall = () => !window.claude && !isStandalone() && (!!installEvt || isIOS());
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; render(true); });
+addEventListener('appinstalled', () => { installEvt = null; render(true); });
+if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').then(r => setInterval(() => r.update(), 60 * 60 * 1000)).catch(() => {}); });
+
 /* ---------- navigation ---------- */
 let ADMIN = false, ART = null, ASSETS = null;
 const MENU = [
@@ -258,7 +267,7 @@ function header(route) {
   <nav class="nav" id="nav">${MENU.map(([h, t, sub]) => sub
     ? `<div class="dd"><a href="#${h}" class="${on(h)}">${esc(t)} <span aria-hidden="true">▾</span></a><div class="ddm">${sub.map(([to, st]) => `<a href="#${to.split(':')[0]}" data-to="${to}">${esc(st)}</a>`).join('')}</div></div>`
     : `<a href="#${h}" class="${on(h)}">${esc(t)}</a>`).join('')}
-  ${ADMIN ? `<a href="#admin" class="adm ${on('admin')}">Administration</a>` : ''}
+  ${ADMIN ? `<a href="#admin" class="adm ${on('admin')}">Administration</a>` : ''}${canInstall() ? `<a href="#" class="inst" data-install="1">${ico('inb')} Installer l’app</a>` : ''}
   <a href="#contact" class="cta" data-general="1">Contactez-nous</a></nav></div></header>`;
 }
 function footer() {
@@ -267,7 +276,7 @@ function footer() {
   <div><img src="img/logo-light.png" alt="" style="width:150px;margin-bottom:14px"><p>Entreprise multisectorielle de droit congolais, au service du développement de la RDC et au-delà : travail bien fait, respect des accords et transparence.</p></div>
   <div><h4>Entreprise</h4><ul><li><a href="#entreprise">Qui sommes-nous</a></li><li><a href="#entreprise" data-to="entreprise:e-gouv">Gouvernance</a></li><li><a href="#realisations">Réalisations</a></li><li><a href="#partenaires">Partenaires</a></li></ul></div>
   <div><h4>Ressources</h4><ul><li><a href="#actualites">Actualités</a></li><li><a href="#carrieres">Carrières</a></li><li><a href="#faq">Questions fréquentes</a></li><li><a href="#contact" data-general="1">Contactez-nous</a></li></ul></div>
-  <div><h4>Contact</h4><a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
+  <div><h4>Contact</h4>${canInstall() ? `<button class="btn sm nuit" data-install="1" style="margin-bottom:10px">${ico('inb')} Installer l’application</button><br>` : ''}<a class="btn wa" href="${esc(waLink())}" target="_blank" rel="noopener">${WA_ICON} WhatsApp</a><ul style="margin-top:14px"><li style="overflow-wrap:anywhere">${esc(c.email)}</li><li>${esc(c.office)}</li></ul></div>
   </div><div class="base"><span>© ${new Date().getFullYear()} ${esc(c.name)} · RCCM ${esc(c.rccm)} · Id. Nat ${esc(c.idnat)}</span><span>Société à responsabilité limitée régie par l’Acte uniforme OHADA · <a href="#admin">Espace administration</a></span></div></div></footer>`;
 }
 const waLink = (txt) => 'https://wa.me/' + String(C().whatsapp).replace(/\D/g, '') + (txt ? '?text=' + encodeURIComponent(txt) : '');
@@ -934,6 +943,8 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button,a,figure[data-lb],.lb'); if (!t) return;
   const d = t.dataset;
   if (t.id === 'burger') { const o = $('#nav').classList.toggle('open'); t.setAttribute('aria-expanded', o); return; }
+  if (d.install) { e.preventDefault(); if (installEvt) { installEvt.prompt(); const ch = await installEvt.userChoice; installEvt = null; render(true); if (ch.outcome === 'accepted') toast('Application installée.'); }
+    else if (isIOS()) ask('Sur iPhone ou iPad : touchez le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».', () => {}); return; }
   if (d.back) { e.preventDefault(); return goBack(); }
   if (d.replace) { e.preventDefault(); return nav(t.getAttribute('href').slice(1)); }
   if (d.to) { e.preventDefault(); $('#nav')?.classList.remove('open'); const [rt, sec] = d.to.split(':'); if (route() === rt) { document.getElementById(sec)?.scrollIntoView({ behavior: 'smooth' }); } else { pendingSec = sec; location.hash = rt; } return; }
