@@ -398,10 +398,10 @@ h1,h2,h3,h4,.btn,.tab,.chip,.faq summary,.org .box b,.kpi b,.cakpi b,.stat b{fon
 /* filigrane animé (dessins de Kinshasa) */
 #filigrane{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #filigrane .scene{position:absolute;left:0;right:0;bottom:0;height:72vh;opacity:0;background-position:0 100%;background-repeat:repeat-x;background-size:max(1400px,100vw) auto;animation:filDefile 90s linear infinite,filRelais 48s ease-in-out infinite}
-#filigrane .s1{background-image:url(img/filigrane-immeubles.svg)}
-#filigrane .s2{background-image:url(img/filigrane-villas.svg);animation-delay:-20s,-16s;animation-direction:reverse,normal}
-#filigrane .s3{background-image:url(img/filigrane-fleuve.svg);animation-delay:-40s,-32s}
-#filigrane .haut{position:absolute;left:0;right:0;top:0;height:45vh;transform:scaleY(-1);opacity:.05;background:url(img/filigrane-immeubles.svg) 0 100%/1100px auto repeat-x;animation:filDefile 140s linear infinite reverse}
+#filigrane .s1{background-image:url(img/fil-chantier.svg)}
+#filigrane .s2{background-image:url(img/fil-transport.svg);animation-delay:-20s,-16s;animation-direction:reverse,normal}
+#filigrane .s3{background-image:url(img/fil-ouvrages.svg);animation-delay:-40s,-32s}
+#filigrane .haut{position:absolute;left:0;right:0;top:0;height:45vh;transform:scaleY(-1);opacity:.05;background:url(img/fil-chantier.svg) 0 100%/1100px auto repeat-x;animation:filDefile 140s linear infinite reverse}
 @keyframes filDefile{0%{background-position-x:0}to{background-position-x:-2800px}}
 @keyframes filRelais{0%{opacity:0;transform:translateY(30px) scale(1.04)}6%,26%{opacity:.13;transform:none}16%{transform:translateY(-10px) scale(1.01)}33%,to{opacity:0;transform:translateY(-30px) scale(.98)}}
 /* en-tête sombre */
@@ -513,3 +513,8 @@ footer{background:radial-gradient(ellipse at 80% 0%,rgba(0,94,166,.25),transpare
 .band.dark .kick::before,.band.vit .kick::before,.phero .kick::before{content:"";width:18px;height:2px;border-radius:2px;background:#f0c96a;box-shadow:none;animation:none;transform:none}
 .vpts li::before{background:#f0c96a;box-shadow:inset 0 0 0 5px #0f172a}
 .wordmark i{background:linear-gradient(90deg,transparent,#f0c96a99)}
+/* v8 : filigranes propres à Colombe Blanche */
+#filigrane .s1{background-image:url(img/fil-chantier.svg)}
+#filigrane .s2{background-image:url(img/fil-transport.svg)}
+#filigrane .s3{background-image:url(img/fil-ouvrages.svg)}
+#filigrane .haut{background-image:url(img/fil-chantier.svg)}
