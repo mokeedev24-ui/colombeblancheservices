@@ -505,3 +505,11 @@ footer{background:radial-gradient(ellipse at 80% 0%,rgba(0,94,166,.25),transpare
 @keyframes zoomLent{0%{transform:scale(1.04)}50%{transform:scale(1.12)}to{transform:scale(1.08)}}
 .hl,.hr{font-size:clamp(24px,3.1vw,42px)}.hl .mot,.hr .mot{white-space:nowrap}
 @media(max-width:420px){.hl .mot,.hr .mot{white-space:normal}}
+/* v7 : plus de points qui clignotent, couleur propre à Colombe Blanche */
+.eyebrow{color:#f0c96a;background:rgba(15,23,42,.82);box-shadow:inset 0 0 0 1px rgba(240,201,106,.28),0 0 40px rgba(240,201,106,.08)}
+.eyebrow::before,.eyebrow::after{content:"";flex:none;width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#f0c96a);box-shadow:none;animation:none}
+.eyebrow::after{background:linear-gradient(90deg,#f0c96a,transparent)}
+.band.dark .kick,.band.vit .kick,.phero .kick,.hero2 .kick{color:#f0c96a;box-shadow:inset 0 0 0 1px rgba(240,201,106,.25)}
+.band.dark .kick::before,.band.vit .kick::before,.phero .kick::before{content:"";width:18px;height:2px;border-radius:2px;background:#f0c96a;box-shadow:none;animation:none;transform:none}
+.vpts li::before{background:#f0c96a;box-shadow:inset 0 0 0 5px #0f172a}
+.wordmark i{background:linear-gradient(90deg,transparent,#f0c96a99)}
