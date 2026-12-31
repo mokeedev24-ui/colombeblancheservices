@@ -253,7 +253,7 @@ const MENU = [
 function header(route) {
   const on = h => route === h ? 'on' : '';
   return `<header class="top"><div class="wrap">
-  <a class="brand" href="#accueil"><img src="img/logo-dark.png" alt="Logo Colombe Blanche Services"><span><b>Colombe Blanche</b><small>Services SARL · RDC</small></span></a>
+  <a class="brand" href="#accueil"><img src="img/logo-light.png" alt="Logo Colombe Blanche Services"><span><b>Colombe <em>Blanche</em></b><small>Services SARL · RDC</small></span></a>
   <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
   <nav class="nav" id="nav">${MENU.map(([h, t, sub]) => sub
     ? `<div class="dd"><a href="#${h}" class="${on(h)}">${esc(t)} <span aria-hidden="true">▾</span></a><div class="ddm">${sub.map(([to, st]) => `<a href="#${to.split(':')[0]}" data-to="${to}">${esc(st)}</a>`).join('')}</div></div>`
@@ -319,15 +319,21 @@ function pageHome() {
   const c = C(), hero = imgs('accueil')[0], ads = (S.ads || []).filter(a => a.active !== false);
   const pres = imgs('presentation'), hist = imgs('historique'), mis = imgs('mission'), cmd = imgs('commandement'), par = imgs('partenaires'), rea = imgs('realisations');
   return `
-<section class="hero">${hero ? `<img class="bgimg" src="${esc(hero.src)}" alt="">` : ''}<div class="wrap">
- <div><span class="kick" style="color:var(--gold)">République Démocratique du Congo</span>
- <h1>Colombe Blanche Services <span>SARL</span></h1>
- <p class="lead">Nous bâtissons, livrons, fournissons et connectons la RDC au monde, avec un personnel qualifié et une exigence constante de travail bien fait.</p>
- <div class="acts"><a class="btn red" href="#contact" data-general="1">Contactez-nous</a><a class="btn ghost" href="#accueil" data-to="accueil:s-commandement">Découvrir nos activités</a></div></div>
- <div class="idcard"><img src="img/logo-light.png" alt="Logo Colombe Blanche Services SARL"><dl>
-  <dt>Siège</dt><dd>${esc(c.office)}</dd><dt>Téléphones</dt><dd>${esc(c.phone1)} · ${esc(c.phone2)}</dd><dt>E-mail</dt><dd>${esc(c.email)}</dd>
-  <dt>RCCM</dt><dd>${esc(c.rccm)}</dd><dt>N° impôt</dt><dd>${esc(c.nif)}</dd><dt>Id. Nat</dt><dd>${esc(c.idnat)}</dd><dt>Acte notarié</dt><dd>${esc(c.acte)}</dd><dt>CNSS</dt><dd>${esc(c.cnss)}</dd><dt>Responsable</dt><dd>${esc(c.gerant)}, Gérant statutaire</dd></dl></div>
-</div></section>
+<section class="hero2">
+ <div class="slides" aria-hidden="true">${heroSlides().map((src, i, all) => `<img src="${esc(src)}" alt="" style="animation-delay:${i * 6}s;animation-duration:${all.length * 6}s">`).join('')}</div>
+ <div class="wrap hero-in">
+  <span class="eyebrow">Génie civil · Transport · Vente &amp; services · Commerce · Import-export</span>
+  <div class="wordmark"><i></i><h1 class="titre-zoom"><span>Colombe</span> <span>Blanche</span></h1><i></i></div>
+  <p class="quote">“ Le travail bien fait, <b>le respect des accords</b>, la transparence ”</p>
+  <span class="okchip">${ico('check')} Entreprise enregistrée en RDC · RCCM ${esc(c.rccm)}</span>
+  <div class="hgrid"><h2 class="hl"><span class="mot" style="--d:.2s">Un projet à bâtir ?</span><br><span class="mot" style="--d:.45s">Des biens à transporter ?</span></h2><span class="hsep"></span>
+   <p class="hr"><span class="mot texte-ciel" style="--d:.7s">Des produits</span> <span class="mot texte-ciel" style="--d:.85s">à importer ?</span><br><span class="mot texte-ciel" style="--d:1s">Parlons-en.</span></p></div>
+  <p class="hlead">COLOMBE BLANCHE SERVICES SARL est une entreprise multisectorielle congolaise : génie civil, transport, vente et services, commerce général et import-export, sur toute l’étendue de la RDC et au-delà.</p>
+  <div class="acts"><a class="btn" href="#contact" data-general="1">Contactez-nous</a><a class="btn nuit" href="#accueil" data-to="accueil:s-commandement">Découvrir nos activités</a></div>
+ </div></section>
+<section class="band idband"><div class="wrap"><div class="idgrid"><img src="img/logo-dark.png" alt="Logo Colombe Blanche Services SARL"><dl>
+  <div><dt>Siège</dt><dd>${esc(c.office)}</dd></div><div><dt>Téléphones</dt><dd>${esc(c.phone1)} · ${esc(c.phone2)}</dd></div><div><dt>E-mail</dt><dd>${esc(c.email)}</dd></div>
+  <div><dt>RCCM</dt><dd>${esc(c.rccm)}</dd></div><div><dt>N° impôt</dt><dd>${esc(c.nif)}</dd></div><div><dt>Id. Nat</dt><dd>${esc(c.idnat)}</dd></div><div><dt>Acte notarié</dt><dd>${esc(c.acte)}</dd></div><div><dt>CNSS</dt><dd>${esc(c.cnss)}</dd></div><div><dt>Responsable</dt><dd>${esc(c.gerant)}, Gérant statutaire</dd></div></dl></div></div></section>
 
 ${ads.length ? `<section class="band" style="padding-top:44px;padding-bottom:44px"><div class="wrap"><div class="rowhead"><span class="kick">À la une</span><a href="#actualites">Toutes les actualités →</a></div><div class="ads">${ads.map(adCard).join('')}</div></div></section>` : ''}
 
@@ -383,6 +389,7 @@ function reviewsBlock(head = true) {
    <div class="reviews">${rv.map(r => { const ph = safeUrl(r.ph); return `<figure class="rev"><div class="rtop">${STARS(Math.max(1, Math.min(5, +r.st || 5)))}<span class="vbadge">${ico('check')} Partenaire vérifié</span></div><blockquote>${esc(r.t)}</blockquote>
     <figcaption><span class="oph sm">${ph ? `<img src="${esc(ph)}" alt="">` : esc(initials(r.n))}</span><span><b>${esc(r.n)}</b><small>${esc([r.r, r.co].filter(Boolean).join(' · '))}</small></span></figcaption></figure>`; }).join('')}</div></div></section>`;
 }
+function heroSlides() { const ids = ['accueil', 'v12', 'v19', 'p14', 'p30']; return ids.map(k => k === 'accueil' ? (imgs('accueil')[0] || {}).src : (img1(k) || {}).src).filter(Boolean); }
 function divCards() {
   return `<div class="divs">${DIVS.map((d, n) => { const p = POLES.find(x => x.id === d.pole); return `<a class="divc" href="#metier-${d.pole}"><span class="num">${n + 1}</span><span class="ic">${ico(p.icon)}</span><h3>${esc(d.name)}</h3><p>${esc(d.hook)}</p><span class="go">Lire le détail →</span></a>`; }).join('')}</div>`;
 }
@@ -893,7 +900,7 @@ function render(keepScroll) {
     : r === 'entreprise' ? pageEntreprise() : r === 'realisations' ? pageRealisations() : r === 'partenaires' ? pagePartenaires() : r === 'actualites' ? pageActualites()
     : r === 'carrieres' ? pageCarrieres() : r === 'faq' ? pageFaq() : pageAdmin(r);
   const y = scrollY;
-  $('#app').innerHTML = header(isAdm ? 'admin' : r) + `<main>${body}</main>` + (isAdm && ADMIN ? '' : footer()) +
+  $('#app').innerHTML = `<div id="filigrane" aria-hidden="true"><div class="haut"></div><div class="scene s1"></div><div class="scene s2"></div><div class="scene s3"></div></div>` + header(isAdm ? 'admin' : r) + `<main>${body}</main>` + (isAdm && ADMIN ? '' : footer()) +
     `<div class="lb" id="lb" role="dialog" aria-label="Photo"><button class="x" aria-label="Fermer">✕</button><button class="pv" aria-label="Précédente">‹</button><div><img id="lb-i" alt=""><p id="lb-c"></p></div><button class="nx" aria-label="Suivante">›</button></div>
      <div class="toast" id="toast" role="status"></div><div class="dlg" id="dlg"><div class="in"><p id="dlg-t"></p><div class="row"><button class="btn ghost sm" id="dlg-no">Annuler</button><button class="btn red sm" id="dlg-ok">Confirmer</button></div></div></div>`;
   if (r === 'realisations') renderGallery();
