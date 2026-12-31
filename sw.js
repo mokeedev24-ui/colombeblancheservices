@@ -1,5 +1,5 @@
 /* Colombe Blanche Services : service de l'application (hors ligne + mises à jour automatiques) */
-const VERSION = 'cb-2026-12-31-1';
+const VERSION = 'cb-202612310223';
 const CORE = ['./', 'index.html', 'app.js', 'styles.css', 'content.js', 'supa-config.js', 'manifest.webmanifest',
   'img/logo-light.png', 'img/logo-dark.png', 'img/icon-192.png', 'img/icon-512.png', 'img/fil-chantier.svg', 'img/fil-transport.svg', 'img/fil-ouvrages.svg', 'img/p3.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
